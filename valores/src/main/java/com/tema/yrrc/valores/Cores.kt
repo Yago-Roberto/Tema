@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Yago Roberto Reis Costa
+package com.tema.yrrc.valores
+
+import kotlin.math.pow
+
+/**
+ * Tons fixos do guia, em ARGB. A cor de destaque não está aqui: ela vem da paleta dinâmica do aparelho
+ * (tom 200 no escuro, tom 600 no claro), e só o tema Compose ou a Câmera sabem lê-la.
+ */
+object Cores {
+    /** Um papel da paleta nos dois modos. */
+    class Par(val escuro: Long, val claro: Long) {
+        fun de(escuro: Boolean): Long = if (escuro) this.escuro else claro
+    }
+
+    /** Tela inteira. Escuro é preto puro. */
+    val Fundo = Par(0xFF000000, 0xFFF2F2F2)
+    /** Blocos de lista e de foco (surfaceContainer). */
+    val Cartao = Par(0xFF252525, 0xFFFAFAFA)
+    /** Filtros e campo de pesquisa (surfaceContainerHigh). */
+    val Pilula = Par(0xFF303030, 0xFFE6E6E6)
+    /** Títulos, rótulo ativo e ícones (onBackground). */
+    val Texto = Par(0xFFFFFFFF, 0xFF000000)
+    /**
+     * Apoio, datas e detalhes (onSurfaceVariant). No claro, #6E6E6E fica no lugar do #909090 da Samsung, que não
+     * chega a 4,5:1 de contraste.
+     */
+    val Apoio = Par(0xFF999999, 0xFF6E6E6E)
+
+    // Os outros degraus de superfície, para o Material não inventar tons tingidos da paleta
+    val SuperficieMinima = Par(0xFF0F0F0F, 0xFFFFFFFF)
+    val SuperficieBaixa = Par(0xFF1A1A1A, 0xFFFAFAFA)
+    val SuperficieMaxima = Par(0xFF3B3B3B, 0xFFDADADA)
+
+    /** Véu do vidro de janela (menus, diálogos e folhas), a 78%. */
+    val VeuJanela = Par(0xC72E2E2E, 0xC7FFFFFF)
+    /** Texto de apoio sobre o vidro: mais forte, porque o cinza de sempre some sobre uma capa clara ou escura. */
+    val ApoioNoVidro = Par(0xFFC8C8C8, 0xFF505050)
+
+    /** Exceção da Câmera: valores ativos sobre o visor. */
+    const val CAMERA_ATIVO = 0xFFFFD36BL
+    /** Exceção da Câmera: gravando. */
+    const val CAMERA_GRAVANDO = 0xFFFF453AL
+
+    // Transparências sobre a cor do texto (onBackground)
+    /** Abas inativas da barra de baixo. */
+    const val ALFA_ABA_INATIVA = 0.70f
+    /** Indicador da aba ativa (#3F3E3E sobre a barra #242424 na Galeria). */
+    const val ALFA_INDICADOR = 0.12f
+    /** Divisória dentro do cartão. */
+    const val ALFA_DIVISORIA = 0.12f
+    /** Ícone ou texto desligado. */
+    const val ALFA_DESLIGADO = 0.38f
+
+    // Vidro fosco das barras
+    /** Tom da superfície sobre o borrão. */
+    const val ALFA_VIDRO = 0.66f
+    /** Sem borrão no aparelho: fundo sólido do mesmo tom. */
+    const val ALFA_VIDRO_SEM_BORRAO = 0.94f
+    /** Fio em volta do vidro (outlineVariant). */
+    const val ALFA_FIO_VIDRO = 0.35f
+    /** Ruído leve do vidro. */
+    const val RUIDO_VIDRO = 0.05f
+
+    /** Luminância relativa da WCAG 2.x, de 0 a 1. */
+    fun luminancia(argb: Long): Double {
+        fun canal(v: Long): Double {
+            val c = v / 255.0
+            return if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+        }
+        return 0.2126 * canal((argb shr 16) and 0xFF) + 0.7152 * canal((argb shr 8) and 0xFF) + 0.0722 * canal(argb and 0xFF)
+    }
+
+    /** Contraste entre duas cores opacas, de 1 a 21. */
+    fun contraste(a: Long, b: Long): Double {
+        val la = luminancia(a); val lb = luminancia(b)
+        return (maxOf(la, lb) + 0.05) / (minOf(la, lb) + 0.05)
+    }
+
+    /** Mistura [frente] com a transparência [alfa] sobre [fundo] opaco. */
+    fun sobre(frente: Long, alfa: Float, fundo: Long): Long {
+        fun c(s: Int): Long {
+            val f = (frente shr s) and 0xFF
+            val b = (fundo shr s) and 0xFF
+            return Math.round(f * alfa + b * (1 - alfa)).toLong() and 0xFF
+        }
+        return (0xFFL shl 24) or (c(16) shl 16) or (c(8) shl 8) or c(0)
+    }
+}

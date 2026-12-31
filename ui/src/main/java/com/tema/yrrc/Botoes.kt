@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Yago Roberto Reis Costa
+package com.tema.yrrc
+
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.tema.yrrc.valores.Cores
+import com.tema.yrrc.valores.Medidas
+import com.tema.yrrc.valores.Texto
+
+/** O botão cede um pouco enquanto o dedo está nele. */
+@Composable
+fun Modifier.cede(toque: InteractionSource, ate: Float = 0.88f): Modifier {
+    val apertado by toque.collectIsPressedAsState()
+    val s by animateFloatAsState(if (apertado) ate else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "cede")
+    return graphicsLayer { scaleX = s; scaleY = s }
+}
+
+/** Letra que diminui antes de um rótulo curto ser cortado, com a fonte do sistema aumentada. */
+fun encolhe(maximo: Float) = TextAutoSize.StepBased(Texto.MINIMO_ENCOLHE.sp, maximo.sp, 0.5.sp)
+
+/**
+ * Botão só de ícone, solto, com 44 dp de área de toque. Segurar mostra o nome do ícone, que é também o que o leitor
+ * de tela fala.
+ */
+@Composable
+fun BotaoIcone(desenho: Desenho, aoTocar: () -> Unit, modifier: Modifier = Modifier,
+               cor: Color = MaterialTheme.colorScheme.onBackground, tamanho: Dp = Medidas.BOTAO_ICONE.dp,
+               ativo: Boolean = true, nome: String = desenho.nome) {
+    val toque = remember { MutableInteractionSource() }
+    val ctx = LocalContext.current
+    val haptico = LocalHapticFeedback.current
+    Box(
+        modifier.cede(toque).size(tamanho).clip(CircleShape)
+            .combinedClickable(toque, LocalIndication.current, enabled = ativo, role = Role.Button, onClick = aoTocar, onLongClick = {
+                haptico.performHapticFeedback(HapticFeedbackType.LongPress)
+                Toast.makeText(ctx, nome, Toast.LENGTH_SHORT).show()
+            })
+            .semantics { contentDescription = nome },
+        contentAlignment = Alignment.Center,
+    ) { IconeVivo(desenho, if (ativo) cor else cor.copy(alpha = Cores.ALFA_DESLIGADO)) }
+}
+
+/** Pílula de filtro: 36 dp de altura, 16 dp de folga, texto de 15 sp. A escolhida inverte as cores, sem destaque. */
+@Composable
+fun Pilula(texto: String, escolhida: Boolean, aoTocar: () -> Unit, modifier: Modifier = Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val fundo by animateColorAsState(if (escolhida) cs.onBackground else cs.surfaceContainerHigh, label = "pilula")
+    val frente by animateColorAsState(if (escolhida) cs.background else cs.onBackground, label = "texto")
+    Box(
+        modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo)
+            .selectable(escolhida, role = Role.Tab, onClick = aoTocar).padding(horizontal = Medidas.PILULA_FOLGA.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(texto, color = frente, fontSize = Texto.Pilula.sp.sp, maxLines = 1) }
+}
+
+/**
+ * Botão cheio, em pílula. [principal] usa a cor de destaque, que é para o que a pessoa liga ou ativa; os outros
+ * ficam no cinza da pílula. Sem [aoTocar], fica apagado e só informa.
+ */
+@Composable
+fun BotaoPilula(texto: String, aoTocar: (() -> Unit)?, modifier: Modifier = Modifier, desenho: Desenho? = null,
+                principal: Boolean = true) {
+    val cs = MaterialTheme.colorScheme
+    val fundo = if (principal && aoTocar != null) cs.primary else cs.surfaceContainerHigh
+    val frente = when {
+        aoTocar == null -> cs.onBackground.copy(alpha = Cores.ALFA_DESLIGADO)
+        principal -> cs.onPrimary
+        else -> cs.onBackground
+    }
+    Row(
+        modifier.heightIn(min = Medidas.BOTAO_CHEIO.dp).clip(CircleShape).background(fundo)
+            .clickable(aoTocar != null, role = Role.Button) { aoTocar?.invoke() }.padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+    ) {
+        if (desenho != null) { Icone(desenho, cor = frente, tamanho = Medidas.ICONE_PEQUENO.dp); Spacer(Modifier.width(8.dp)) }
+        Text(texto, color = frente, fontSize = Texto.Pilula.sp.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+    }
+}
+
+/**
+ * Botão de texto dos diálogos e folhas (Cancelar, OK): 17 sp, na cor de destaque, que o guia oficial permite aqui
+ * (02 Color, p. 62).
+ */
+@Composable
+fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier, ativo: Boolean = true,
+               perigo: Boolean = false) {
+    val cs = MaterialTheme.colorScheme
+    val c = when { !ativo -> cs.onBackground.copy(alpha = Cores.ALFA_DESLIGADO); perigo -> cs.error; else -> cs.primary }
+    Box(
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).clickable(ativo, role = Role.Button, onClick = aoTocar)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(texto, color = c, fontSize = Texto.BotaoTexto.sp.sp, maxLines = 1) }
+}
+
+/** Abas em pílula que dividem a largura por igual, com o destaque que desliza (dentro de uma tela, não as principais). */
+@Composable
+fun Abas(nomes: List<String>, escolhida: Int, modifier: Modifier = Modifier, aoTocar: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    val x by animateFloatAsState(escolhida.toFloat(), spring(0.8f, Spring.StiffnessMediumLow), label = "aba")
+    val fundo = if (cs.escuro) cs.onBackground.copy(alpha = 0.2f) else cs.surfaceContainerLowest
+    Row(modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(cs.onBackground.copy(alpha = 0.08f)).padding(4.dp).drawBehind {
+        val l = size.width / nomes.size
+        drawRoundRect(fundo, Offset(l * x, 0f), Size(l, size.height), CornerRadius(size.height / 2))
+    }) {
+        nomes.forEachIndexed { i, n ->
+            val sel = i == escolhida
+            Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).selectable(sel, role = Role.Tab) { aoTocar(i) },
+                contentAlignment = Alignment.Center) {
+                Text(n, fontSize = Texto.Pilula.sp.sp, fontWeight = if (sel) FontWeight.Medium else FontWeight.Normal,
+                    color = if (sel) cs.onBackground else cs.onSurfaceVariant, maxLines = 1, autoSize = encolhe(Texto.Pilula.sp))
+            }
+        }
+    }
+}

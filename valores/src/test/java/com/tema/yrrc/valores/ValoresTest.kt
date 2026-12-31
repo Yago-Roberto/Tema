@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Yago Roberto Reis Costa
+package com.tema.yrrc.valores
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ValoresTest {
+    @Test fun textoDeApoioPassaNoContrasteMinimo() {
+        // 4,5:1 é o mínimo da WCAG para texto pequeno, sobre o fundo e sobre o cartão
+        for (escuro in listOf(true, false)) {
+            for (fundo in listOf(Cores.Fundo, Cores.Cartao)) {
+                val c = Cores.contraste(Cores.Apoio.de(escuro), fundo.de(escuro))
+                assertTrue("apoio ${if (escuro) "escuro" else "claro"}: $c", c >= 4.5)
+            }
+        }
+    }
+
+    @Test fun cinzaDaSamsungNaoPassaNoClaro() {
+        assertTrue(Cores.contraste(0xFF909090, 0xFFF2F2F2) < 4.5)
+    }
+
+    @Test fun abaInativaLegivel() {
+        // A aba inativa fica sobre o vidro, que é próximo do cartão
+        for (escuro in listOf(true, false)) {
+            val cor = Cores.sobre(Cores.Texto.de(escuro), Cores.ALFA_ABA_INATIVA, Cores.Cartao.de(escuro))
+            assertTrue(Cores.contraste(cor, Cores.Cartao.de(escuro)) >= 4.5)
+        }
+    }
+
+    @Test fun indicadorPertoDaGaleria() {
+        // Na Galeria o indicador é #3F3E3E sobre a barra #242424
+        val ind = Cores.sobre(0xFFFFFFFF, Cores.ALFA_INDICADOR, 0xFF242424)
+        val r = ((ind shr 16) and 0xFF).toInt()
+        assertTrue("vermelho $r", r in 0x3A..0x44)
+    }
+
+    @Test fun barraDeBaixoComoNaGaleria() {
+        assertEquals(60f, Regras.alturaBarra, 0f)
+        assertEquals(324f, Regras.larguraBarra(4), 0f)
+        assertEquals(77f, Regras.larguraAba(50f), 0f)
+        assertEquals(96f, Regras.larguraAba(80f), 0f)
+        assertTrue(Medidas.INDICADOR_ALTURA <= Medidas.BARRA_ITEM)
+        // O indicador passa da aba, mas não sai da barra
+        assertTrue((Medidas.INDICADOR_LARGURA - Medidas.ABA_LARGURA) / 2 < Medidas.BARRA_FOLGA_LATERAL)
+    }
+
+    @Test fun distanciaDoPe() {
+        assertEquals(8f, Regras.distanciaDoPe(0f), 0f)
+        assertEquals(8f, Regras.distanciaDoPe(24f), 0f)
+        assertEquals(56f, Regras.distanciaDoPe(48f), 0f)
+    }
+
+    @Test fun acoesDaSelecao() {
+        for (n in 0..5) { val d = Regras.dividirAcoes(n); assertEquals(n, d.visiveis); assertFalse(d.temMais) }
+        for (n in 6..9) { val d = Regras.dividirAcoes(n); assertEquals(4, d.visiveis); assertTrue(d.temMais) }
+    }
+
+    @Test fun noMaximoTresBotoesNoTopo() {
+        for (n in 0..6) for (lupa in listOf(true, false)) for (menu in listOf(true, false)) {
+            val cabem = Regras.acoesNoTopo(n, lupa, menu)
+            val sobra = n - cabem
+            val temMenu = menu || sobra > 0
+            val total = cabem + (if (lupa) 1 else 0) + (if (temMenu) 1 else 0)
+            assertTrue("n=$n lupa=$lupa menu=$menu: $total botões", total <= Medidas.ACOES_TOPO_MAX)
+            assertTrue(cabem >= 0)
+            // Não sobra vaga vazia quando há ação guardada no menu
+            if (sobra > 0) assertEquals(Medidas.ACOES_TOPO_MAX, total)
+        }
+    }
+
+    @Test fun titulos() {
+        assertEquals("Selecionar itens", Regras.tituloSelecao(0))
+        assertEquals("1 selecionado", Regras.tituloSelecao(1))
+        assertEquals("3 selecionados", Regras.tituloSelecao(3))
+        assertEquals("Hoje · 6 itens", Regras.tituloGrupo("Hoje", 6))
+        assertEquals("Ontem · 1 item", Regras.tituloGrupo("Ontem", 1))
+    }
+
+    @Test fun tamanhosDeTextoEmOrdem() {
+        val t = listOf(Texto.TituloGrande, Texto.TituloJanela, Texto.TituloBarra, Texto.Item, Texto.BotaoTexto,
+            Texto.Apoio, Texto.Pilula, Texto.Grupo, Texto.Detalhe, Texto.RotuloBarra)
+        assertEquals(t.map { it.sp }.sortedDescending(), t.map { it.sp })
+        assertTrue(t.filter { it !== Texto.RotuloBarra }.all { it.sp >= 13f })
+    }
+}

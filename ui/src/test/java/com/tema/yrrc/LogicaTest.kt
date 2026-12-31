@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Yago Roberto Reis Costa
+package com.tema.yrrc
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class LogicaTest {
+    @Test fun buscaSemAcentoNemMaiuscula() {
+        assertTrue(Busca.pontos("configuracoes", "Configurações") > 0)
+        assertTrue(Busca.pontos("CAMERA", "Câmera") > 0)
+        assertEquals(0, Busca.pontos("musica", "Calculadora"))
+    }
+
+    @Test fun buscaComPalavrasEmQualquerOrdem() {
+        assertTrue(Busca.pontos("financeira calc", "Calculadora Financeira") > 0)
+        assertEquals(0, Busca.pontos("financeira música", "Calculadora Financeira"))
+    }
+
+    @Test fun nomeInteiroVemPrimeiro() {
+        val itens = listOf("Notas antigas", "Bloco de notas", "Notas")
+        assertEquals(listOf("Notas", "Notas antigas", "Bloco de notas"), Busca.filtrar("notas", itens) { it })
+    }
+
+    @Test fun completar() {
+        val nomes = listOf("Documentos", "Download", "Docs", "Música")
+        assertEquals(listOf("Documentos", "Docs"), Busca.completar("doc", nomes))
+        assertTrue(Busca.completar("", nomes).isEmpty())
+    }
+
+    @Test fun historicoSemRepetirEComLimite() {
+        var guardado = emptyList<String>()
+        val h = HistoricoBusca(maximo = 3) { guardado = it }
+        h.adicionar("fotos"); h.adicionar("música"); h.adicionar("Fotos")
+        assertEquals(listOf("Fotos", "música"), h.itens)
+        h.adicionar("a"); h.adicionar("b")
+        assertEquals(listOf("b", "a", "Fotos"), h.itens)
+        assertEquals(h.itens, guardado)
+        h.remover("a"); assertEquals(listOf("b", "Fotos"), h.itens)
+        h.limpar(); assertTrue(h.itens.isEmpty())
+        h.adicionar("   "); assertTrue(h.itens.isEmpty())
+    }
+
+    @Test fun historicoIdaEVolta() {
+        val l = listOf("um", "dois · três", "quatro")
+        assertEquals(l, HistoricoBusca.ler(HistoricoBusca.escrever(l)))
+        assertTrue(HistoricoBusca.ler(null).isEmpty())
+    }
+
+    @Test fun tocarNaOrdemAtualInverte() {
+        val o = Ordem("nome")
+        assertEquals(Ordem("nome", false), o.tocar("nome"))
+        assertEquals(Ordem("nome", true), o.tocar("nome").tocar("nome"))
+        assertEquals(Ordem("data", true), Ordem("nome", false).tocar("data"))
+    }
+
+    @Test fun detalheJuntaCampos() {
+        assertEquals("PDF · 2 MB · Hoje", detalhe("PDF", null, "2 MB", "", "Hoje"))
+    }
+}

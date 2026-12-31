@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Yago Roberto Reis Costa
+package com.tema.yrrc.valores
+
+/** Regras do guia que viram conta, para valerem igual no Compose e nas Views. */
+object Regras {
+    /** Largura de cada aba: 77 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. */
+    fun larguraAba(rotuloMaisLargo: Float): Float = maxOf(Medidas.ABA_LARGURA, rotuloMaisLargo + Medidas.ABA_FOLGA_ROTULO)
+
+    /** Largura da barra de baixo com [abas] abas da mesma largura. */
+    fun larguraBarra(abas: Int, larguraAba: Float = Medidas.ABA_LARGURA): Float =
+        abas * larguraAba + 2 * Medidas.BARRA_FOLGA_LATERAL
+
+    /** Altura da barra de baixo: item mais as duas folgas. */
+    val alturaBarra: Float get() = Medidas.BARRA_ITEM + 2 * Medidas.BARRA_FOLGA_VERTICAL
+
+    /**
+     * Distância da barra de baixo até o pé da tela, dada a altura da área de navegação do sistema. Com gestos, 8 dp da
+     * borda, como na Galeria; com os 3 botões, 8 dp acima deles.
+     */
+    fun distanciaDoPe(areaNavegacao: Float): Float =
+        if (areaNavegacao >= Medidas.LIMITE_GESTOS) areaNavegacao + Medidas.BARRA_PE else Medidas.BARRA_PE
+
+    /** Como a barra de ações mostra [total] ações. */
+    class Divisao(val visiveis: Int, val temMais: Boolean)
+
+    /** Até 5 ações aparecem; com mais de 5, as 4 primeiras e "Mais" no extremo direito. */
+    fun dividirAcoes(total: Int): Divisao =
+        if (total <= Medidas.ACOES_SELECAO_MAX) Divisao(total, false) else Divisao(Medidas.ACOES_SELECAO_MAX - 1, true)
+
+    /**
+     * Quantos botões de tela cabem no cabeçalho ao lado da lupa e dos três pontos. O resto vai para o menu dos três
+     * pontos.
+     */
+    fun acoesNoTopo(acoesDaTela: Int, temLupa: Boolean, temMenu: Boolean): Int {
+        val vagas = Medidas.ACOES_TOPO_MAX - (if (temLupa) 1 else 0)
+        // Se as ações não cabem, os três pontos aparecem para guardar o resto
+        val semMenu = acoesDaTela.coerceAtMost(vagas - (if (temMenu) 1 else 0))
+        return if (!temMenu && acoesDaTela > vagas) vagas - 1 else semMenu
+    }
+
+    /** Título do cabeçalho no modo de seleção. */
+    fun tituloSelecao(n: Int): String = when (n) {
+        0 -> "Selecionar itens"
+        1 -> "1 selecionado"
+        else -> "$n selecionados"
+    }
+
+    /** Título de grupo por data, como "Hoje · 6 itens". */
+    fun tituloGrupo(nome: String, itens: Int): String = "$nome · " + if (itens == 1) "1 item" else "$itens itens"
+
+    /** O cabeçalho fica aberto se a pessoa o deixou mais aberto que fechado. */
+    fun cabecalhoRecolhido(progresso: Float): Boolean = progresso >= 0.5f
+}
