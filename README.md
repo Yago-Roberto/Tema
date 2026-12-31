@@ -27,6 +27,8 @@ Nenhuma arte ou código da Samsung entra aqui.
 - **Vidro:** `Modifier.vidro`, `fonteVidro`, `LocalVidro`, `AtrasDoVidro`, `vidroDeJanela`, `CoresNoVidro`, `Pontilhado`.
 - **Ícones:** `Desenho`, `Traco`, `Icone`, `IconeVivo` e `Icones` (voltar, fechar, lupa, três pontos, ordenar, marcar, compartilhar, excluir, informações e outros). Grade de 24, traço 1,6, pontas redondas, cantos vivos. Gerados por `scripts/icones.py`; a folha está em `docs/icones.png`.
 
+![Prévia da amostra nos temas claro e escuro](docs/previa.png)
+
 Prints de todas as telas da amostra, nos dois temas, ficam no branch `prints-ci` a cada push no `main`.
 
 ## Como um app usa
