@@ -15,10 +15,12 @@ enum class Volta { Seta, Fechar }
 
 /**
  * Uma das partes da tela dividida em duas, para o que aparece dentro dela se arrumar no espaço que tem.
- * [volta]: o botão que ela mostra; nulo quando não há para onde voltar. [embaixo]: fica na metade de baixo, sem a
+ * [volta]: o botão que ela mostra; nulo quando não há para onde voltar. [trilho]: a troca das abas principais já
+ * está numa coluna ao lado. [colunas]: quantas colunas de itens cabem. [embaixo]: fica na metade de baixo, sem a
  * barra de status por cima.
  */
-data class Parte(val largura: Dp, val altura: Dp, val volta: Volta? = null, val embaixo: Boolean = false)
+data class Parte(val largura: Dp, val altura: Dp, val volta: Volta? = null, val trilho: Boolean = false,
+                 val colunas: Int = 1, val embaixo: Boolean = false)
 
 /** Nulo quando a tela não está dividida. */
 val LocalParte = compositionLocalOf<Parte?> { null }

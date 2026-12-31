@@ -238,9 +238,9 @@ private fun Controles(e: Estado) = TelaDeAba("Controles", "Chaves, escolhas e bo
     item {
         Cartao {
             Column {
-                LinhaChave("Sincronizar", "Liga e desliga na cor de destaque", e.chaveA, { e.chaveA = it })
+                LinhaChave("Sincronizar", "Liga e desliga na cor de destaque", e.chaveA) { e.chaveA = it }
                 Divisoria(20.dp)
-                LinhaChave("Mostrar ocultos", null, e.chaveB, { e.chaveB = it })
+                LinhaChave("Mostrar ocultos", null, e.chaveB) { e.chaveB = it }
             }
         }
     }

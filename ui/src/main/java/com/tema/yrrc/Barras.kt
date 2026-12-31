@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -118,11 +119,15 @@ fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, 
     }
 }
 
-/** Ícone com rótulo, das barras de abas e de ações. */
+/**
+ * Ícone com rótulo, das barras de abas e de ações. Também serve a um trilho de abas na lateral da tela, com
+ * [destaque] no lugar do indicador que desliza.
+ */
 @Composable
-private fun ItemDaBarra(desenho: Desenho, rotulo: String, cor: Color, forte: Boolean, modifier: Modifier) {
+fun ItemDaBarra(desenho: Desenho, rotulo: String, cor: Color, forte: Boolean, modifier: Modifier, destaque: Boolean = false) {
     Column(
-        modifier.height(Medidas.BARRA_ITEM.dp),
+        modifier.height(Medidas.BARRA_ITEM.dp)
+            .then(if (destaque) Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.onBackground.copy(alpha = Cores.ALFA_INDICADOR)) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         Icone(desenho, cor = cor)

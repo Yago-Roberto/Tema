@@ -131,7 +131,7 @@ fun detalhe(vararg campos: String?): String = campos.filterNot { it.isNullOrBlan
 
 /** Linha com título, explicação e interruptor à direita, dentro de um [Cartao]. A linha inteira é tocável. */
 @Composable
-fun LinhaChave(titulo: String, apoio: String?, ligada: Boolean, aoMudar: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun LinhaChave(titulo: String, apoio: String?, ligada: Boolean, modifier: Modifier = Modifier, aoMudar: (Boolean) -> Unit) {
     val cs = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth().toggleable(ligada, role = Role.Switch, onValueChange = aoMudar).padding(horizontal = 20.dp, vertical = 14.dp),

@@ -174,7 +174,8 @@ fun Modifier.sombraDoTopo(ate: Float = 0.72f, forca: Float = 0.96f): Modifier {
  *
  * Botões: voltar à esquerda; à direita, no máximo 3 ícones soltos, nesta ordem: [acoes] da tela, a lupa ([aoBuscar])
  * e os três pontos por último ([menu] e [fimDoMenu], ver [BotaoMenu]). Ações que não cabem vão para o menu. Quando a
- * barra recolhe sobre a lista, a fila de botões ganha uma pílula de vidro.
+ * barra recolhe sobre a lista, a fila de botões ganha uma pílula de vidro. [extras] é para um botão que precisa de
+ * algo próprio, como um menu de escolhas; ele entra antes das ações e conta no limite de 3, que fica com quem chama.
  *
  * Use com [CabecalhoTitulo] como primeiro item e [EspacoRolagem] como último da mesma lista, e com
  * [rememberListaComCabecalho] para lembrar o estado.
@@ -188,6 +189,7 @@ fun BarraTopo(
     aoBuscar: (() -> Unit)? = null,
     menu: List<ItemDeMenu> = emptyList(),
     fimDoMenu: ItemDeMenu? = null,
+    extras: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val m = medidasTopo()
@@ -202,7 +204,7 @@ fun BarraTopo(
     val temMenu = menu.isNotEmpty() || fimDoMenu != null
     val cabem = Regras.acoesNoTopo(acoes.size, aoBuscar != null, temMenu)
     val noMenu = menu + acoes.drop(cabem).map { ItemDeMenu(it.nome, aoTocar = it.aoTocar) }
-    val botoes = cabem > 0 || aoBuscar != null || noMenu.isNotEmpty() || fimDoMenu != null
+    val botoes = extras != null || cabem > 0 || aoBuscar != null || noMenu.isNotEmpty() || fimDoMenu != null
     // A barra que não abre tem lugar para a linha de apoio; a que recolhe ao rolar, não
     val fixa = m.faixa <= 0f && !apoio.isNullOrEmpty()
     val progresso = progressoTitulo(estado)
@@ -240,6 +242,7 @@ fun BarraTopo(
                             .vidro(CircleShape, tom = cs.surfaceContainerLowest, opacidade = 0.82f)
                     )
                     Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        extras?.invoke(this)
                         acoes.take(cabem).forEach { BotaoIcone(it.desenho, it.aoTocar, nome = it.nome) }
                         if (aoBuscar != null) BotaoIcone(Icones.Lupa, aoBuscar)
                         if (noMenu.isNotEmpty() || fimDoMenu != null) BotaoMenu(noMenu, fimDoMenu)
