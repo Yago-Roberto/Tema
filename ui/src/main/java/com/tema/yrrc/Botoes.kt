@@ -92,7 +92,7 @@ fun BotaoIcone(desenho: Desenho, aoTocar: () -> Unit, modifier: Modifier = Modif
 
 /** Pílula de filtro: 36 dp de altura, 16 dp de folga, texto de 15 sp. A escolhida inverte as cores, sem destaque. */
 @Composable
-fun Pilula(texto: String, escolhida: Boolean, aoTocar: () -> Unit, modifier: Modifier = Modifier) {
+fun Pilula(texto: String, escolhida: Boolean, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val fundo by animateColorAsState(if (escolhida) cs.onBackground else cs.surfaceContainerHigh, label = "pilula")
     val frente by animateColorAsState(if (escolhida) cs.background else cs.onBackground, label = "texto")
