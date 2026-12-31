@@ -160,8 +160,8 @@ private fun Listas(e: Estado) {
     val estado = rememberListaComCabecalho("amostra.listas")
     val itens = ITENS.sortedWith(when (e.ordem.campo) {
         Campo.Nome -> compareBy<Item> { Busca.normal(it.nome) }
-        Campo.Data -> compareBy { it.id }
-        Campo.Tamanho -> compareBy { it.tamanho.length }
+        Campo.Data -> compareBy<Item> { it.id }
+        Campo.Tamanho -> compareBy<Item> { it.tamanho.length }
     }).let { if (e.ordem.crescente) it else it.reversed() }
     LazyColumn(Modifier.fillMaxSize().fonteVidro(), state = estado,
         contentPadding = PaddingValues(start = margemLateral(), end = margemLateral(), bottom = espacoDaBarra())) {
