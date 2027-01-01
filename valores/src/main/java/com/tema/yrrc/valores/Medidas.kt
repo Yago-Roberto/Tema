@@ -30,14 +30,22 @@ object Medidas {
     const val BARRA_ALTURA = 60f
     const val BARRA_ITEM = 46f
     const val BARRA_FOLGA_VERTICAL = 7f
-    const val BARRA_FOLGA_LATERAL = 8f
+    /**
+     * Folga das pontas da barra até a primeira e a última aba. Na Galeria são 8 dp, mas aí o indicador fica a 4 dp
+     * das pontas e a 7,5 dp de cima e de baixo, e a pílula de dentro parece amassada. Com 11,5 dp a folga fica igual
+     * em volta toda, e a pílula de dentro acompanha a de fora.
+     */
+    const val BARRA_FOLGA_LATERAL = 11.5f
     /** Distância do pé da tela com navegação por gestos; com os 3 botões, a mesma distância acima deles. */
     const val BARRA_PE = 8f
     const val ABA_LARGURA = 77f
     /** Rótulo longo: a aba passa a ter a largura dele mais isto. */
     const val ABA_FOLGA_ROTULO = 16f
+    /** Indicador numa aba de 77 dp: a aba mais 4 dp de cada lado. */
     const val INDICADOR_LARGURA = 85f
     const val INDICADOR_ALTURA = 45f
+    /** Quanto o indicador passa da aba, de cada lado. */
+    const val INDICADOR_ALEM_DA_ABA = 4f
     const val ICONE_ATE_TEXTO = 6f
     const val ABAS_MAX = 5
     /** Abaixo disto a área de navegação do sistema é a dos gestos; acima, a dos 3 botões. */

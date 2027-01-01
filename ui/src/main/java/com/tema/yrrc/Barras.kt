@@ -91,7 +91,7 @@ private fun larguraDasAbas(rotulos: List<String>): Dp {
 
 /**
  * Barra de baixo das abas principais, no padrão da Galeria: pílula de vidro fosco de 60 dp, aba de 77 dp, indicador
- * de 85 × 45 dp em cinza neutro, rótulo de 11 sp. Ativa em branco (preto no claro), as outras em cinza; nunca na cor
+ * de 85 × 45 dp em cinza neutro, rótulo de 11 sp, com a mesma folga de 7,5 dp entre o indicador e a borda em volta toda. Ativa em branco (preto no claro), as outras em cinza; nunca na cor
  * da paleta. Tocar troca a aba e só o indicador desliza. Até 5 abas (ideal 4). Some no modo de seleção.
  */
 @Composable
@@ -104,7 +104,8 @@ fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, 
         modifier.vidro(CircleShape)
             .padding(horizontal = Medidas.BARRA_FOLGA_LATERAL.dp, vertical = Medidas.BARRA_FOLGA_VERTICAL.dp)
             .drawBehind {
-                val l = Medidas.INDICADOR_LARGURA.dp.toPx()
+                // O indicador acompanha a largura da aba, com a mesma folga até a borda em cima, embaixo e nas pontas
+                val l = Regras.larguraIndicador(aba.value).dp.toPx()
                 val a = Medidas.INDICADOR_ALTURA.dp.toPx()
                 val centro = aba.toPx() * (x + 0.5f)
                 drawRoundRect(indicador, Offset(centro - l / 2, (size.height - a) / 2), Size(l, a), CornerRadius(a / 2))

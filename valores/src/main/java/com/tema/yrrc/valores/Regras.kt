@@ -11,6 +11,12 @@ object Regras {
     fun larguraBarra(abas: Int, larguraAba: Float = Medidas.ABA_LARGURA): Float =
         abas * larguraAba + 2 * Medidas.BARRA_FOLGA_LATERAL
 
+    /** Largura do indicador da aba ativa: a aba e mais 4 dp de cada lado (85 dp numa aba de 77 dp). */
+    fun larguraIndicador(larguraAba: Float): Float = larguraAba + 2 * Medidas.INDICADOR_ALEM_DA_ABA
+
+    /** Espaço entre o indicador e a borda da barra: o mesmo em cima, embaixo e nas pontas. */
+    val folgaDoIndicador: Float get() = (alturaBarra - Medidas.INDICADOR_ALTURA) / 2
+
     /** Altura da barra de baixo: item mais as duas folgas. */
     val alturaBarra: Float get() = Medidas.BARRA_ITEM + 2 * Medidas.BARRA_FOLGA_VERTICAL
 

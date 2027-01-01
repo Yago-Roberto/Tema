@@ -39,12 +39,22 @@ class ValoresTest {
 
     @Test fun barraDeBaixoComoNaGaleria() {
         assertEquals(60f, Regras.alturaBarra, 0f)
-        assertEquals(324f, Regras.larguraBarra(4), 0f)
+        // 7 dp a mais que a Galeria, para o indicador ficar à mesma distância da borda em volta toda
+        assertEquals(331f, Regras.larguraBarra(4), 0f)
+        assertEquals(85f, Regras.larguraIndicador(77f), 0f)
         assertEquals(77f, Regras.larguraAba(50f), 0f)
         assertEquals(96f, Regras.larguraAba(80f), 0f)
         assertTrue(Medidas.INDICADOR_ALTURA <= Medidas.BARRA_ITEM)
         // O indicador passa da aba, mas não sai da barra
         assertTrue((Medidas.INDICADOR_LARGURA - Medidas.ABA_LARGURA) / 2 < Medidas.BARRA_FOLGA_LATERAL)
+    }
+
+    @Test fun indicadorComAMesmaFolgaEmVoltaToda() {
+        val emCima = Regras.folgaDoIndicador
+        for (aba in listOf(77f, 86f, 110f)) {
+            val nasPontas = Medidas.BARRA_FOLGA_LATERAL - (Regras.larguraIndicador(aba) - aba) / 2
+            assertEquals("aba de $aba dp", emCima, nasPontas, 0.01f)
+        }
     }
 
     @Test fun distanciaDoPe() {

@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -241,7 +242,12 @@ fun BarraTopo(
                             .shadow(6.dp, CircleShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
                             .vidro(CircleShape, tom = cs.surfaceContainerLowest, opacidade = 0.82f)
                     )
-                    Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Com um botão só, a pílula de vidro vira um círculo do tamanho dele; com mais, ganha folga nas pontas
+                    Row(Modifier.layout { medida, limites ->
+                        val p = medida.measure(limites)
+                        val folga = if (p.width > p.height * 1.3f) 4.dp.roundToPx() else 0
+                        layout(p.width + 2 * folga, p.height) { p.placeRelative(folga, 0) }
+                    }, verticalAlignment = Alignment.CenterVertically) {
                         extras?.invoke(this)
                         acoes.take(cabem).forEach { BotaoIcone(it.desenho, it.aoTocar, nome = it.nome) }
                         if (aoBuscar != null) BotaoIcone(Icones.Lupa, aoBuscar)
