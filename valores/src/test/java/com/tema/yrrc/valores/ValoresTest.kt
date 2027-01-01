@@ -131,4 +131,16 @@ class ValoresTest {
         assertTrue(Medidas.CARTAO_BORDA >= 24f && Medidas.JANELA_BORDA >= 24f && Medidas.BARRA_TOPO_FOLGA >= 24f)
         assertEquals(18f, Medidas.CANTO_BOTAO, 0f)
     }
+
+    @Test fun azulDeReservaDaPagina() {
+        val azul = Cores.AzulSamsung.BotaoContido
+        assertEquals(0xFF0072DE, azul.claro)
+        assertEquals(0xFF3E91FF, azul.escuro)
+        // Texto sobre o botão: branco no #0072DE (4,71:1), preto no #3E91FF, porque o branco dá só 3,13:1
+        assertEquals(0xFFFFFFFF, Cores.textoSobre(azul.claro))
+        assertEquals(0xFF000000, Cores.textoSobre(azul.escuro))
+        // Como texto pequeno, o #0072DE passa sobre o cartão branco e fica em 4,2:1 sobre o fundo #F2F2F2
+        assertTrue(Cores.contraste(azul.claro, Cores.Cartao.claro) >= 4.5)
+        assertTrue(Cores.contraste(azul.claro, Cores.Fundo.claro) < 4.5)
+    }
 }

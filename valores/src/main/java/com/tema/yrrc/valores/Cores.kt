@@ -5,8 +5,12 @@ package com.tema.yrrc.valores
 import kotlin.math.pow
 
 /**
- * Tons fixos do guia, em ARGB. A cor de destaque não está aqui: ela vem da paleta dinâmica do aparelho
- * (tom 200 no escuro, tom 600 no claro), e só o tema Compose ou a Câmera sabem lê-la.
+ * Tons fixos do guia, em ARGB. A cor de destaque vem da paleta dinâmica do aparelho (tom 200 no escuro, tom 600 no
+ * claro), e só o tema Compose ou a Câmera sabem lê-la. Sem paleta, vale o azul da Samsung ([AzulSamsung]).
+ *
+ * Divergência decidida pelo Yago em 01/01/2027: a página oficial (https://developer.samsung.com/one-ui/color/system.html)
+ * põe a cor do ícone do app ou o azul do sistema no botão principal, na aba escolhida e nos controles. O Tema segue a
+ * paleta do sistema, para os apps mudarem junto com o papel de parede, e usa o azul da página só de reserva.
  */
 object Cores {
     /** Um papel da paleta nos dois modos. */
@@ -38,6 +42,20 @@ object Cores {
     val VeuJanela = Par(0xC72E2E2E, 0xC7FFFFFF)
     /** Texto de apoio sobre o vidro: mais forte, porque o cinza de sempre some sobre uma capa clara ou escura. */
     val ApoioNoVidro = Par(0xFFC8C8C8, 0xFF505050)
+
+    /** Azul do sistema, com os valores da página (https://developer.samsung.com/one-ui/color/system.html). */
+    object AzulSamsung {
+        /** Primário escuro: fundo de botão contido e texto secundário em destaque. */
+        val BotaoContido = Par(0xFF3E91FF, 0xFF0072DE)
+        /** Primário: botão de ação flutuante e controle deslizante, igual nos dois temas. */
+        const val PRIMARIO = 0xFF0381FEL
+        /** Controle ativado (caixa de seleção e interruptor), igual nos dois temas. */
+        const val CONTROLE_ATIVO = 0xFF3E91FFL
+    }
+
+    /** Branco ou preto, o que tiver mais contraste sobre [fundo] (a página não diz a cor do texto sobre o azul). */
+    fun textoSobre(fundo: Long): Long =
+        if (contraste(0xFFFFFFFF, fundo) >= contraste(0xFF000000, fundo)) 0xFFFFFFFF else 0xFF000000
 
     /** Exceção da Câmera: valores ativos sobre o visor. */
     const val CAMERA_ATIVO = 0xFFFFD36BL

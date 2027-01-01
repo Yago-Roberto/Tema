@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -150,8 +152,8 @@ fun LinhaChave(titulo: String, apoio: String?, ligada: Boolean, modifier: Modifi
 @Composable
 fun Chave(ligada: Boolean, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    // No escuro a cor de destaque é clara demais para a bolinha branca aparecer
-    val destaque = if (cs.escuro) lerp(cs.primary, cs.inversePrimary, 0.35f) else cs.primary
+    // Cor do controle ativado do Tema (https://developer.samsung.com/one-ui/color/system.html)
+    val destaque = LocalCorDeControle.current.takeOrElse { if (cs.escuro) lerp(cs.primary, cs.inversePrimary, 0.35f) else cs.primary }
     val trilha by animateColorAsState(if (ligada) destaque else cs.onSurface.copy(alpha = if (cs.escuro) 0.3f else 0.24f), basica(), label = "trilha")
     val x by animateDpAsState(if (ligada) 14.dp else 2.dp, basica(), label = "bolinha")
     Box(modifier.size(32.dp, 20.dp).background(trilha, CircleShape)) {
@@ -213,14 +215,15 @@ fun Vazio(desenho: Desenho, texto: String, apoio: String? = null, modifier: Modi
 @Composable
 fun Marca(marcada: Boolean, modifier: Modifier = Modifier, tamanho: Dp = 24.dp) {
     val cs = MaterialTheme.colorScheme
-    val fundo by animateColorAsState(if (marcada) cs.primary else Color.Transparent, basica(Movimento.CURTA), label = "marca")
+    val ligada = LocalCorDeControle.current.takeOrElse { cs.primary }
+    val fundo by animateColorAsState(if (marcada) ligada else Color.Transparent, basica(Movimento.CURTA), label = "marca")
     Canvas(modifier.size(tamanho).semantics { contentDescription = if (marcada) "Selecionado" else "Não selecionado" }) {
         val r = size.minDimension / 2f
         if (marcada) {
             drawCircle(fundo, r)
             val k = size.minDimension / 24f
             val p = Path().apply { moveTo(7f * k, 12.5f * k); lineTo(10.5f * k, 16f * k); lineTo(17f * k, 8.5f * k) }
-            drawPath(p, cs.onPrimary, style = Stroke(2.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Miter))
+            drawPath(p, Color(Cores.textoSobre(ligada.toArgb().toLong() and 0xFFFFFFFFL)), style = Stroke(2.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Miter))
         } else {
             drawCircle(cs.onSurfaceVariant, r - 1.dp.toPx(), style = Stroke(1.6.dp.toPx()))
         }
