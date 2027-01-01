@@ -72,6 +72,9 @@ object Cores {
      * (#D7DFD4 sobre #F6F6F6 com a aba em #214E13).
      */
     const val ALFA_INDICADOR_COR = 0.15f
+    /** Pílula da aba escolhida nas abas dentro da tela: #464646 sobre preto e #E4E4E6 sobre branco (Galeria, Galaxy Store). */
+    const val ALFA_ABA_ESCOLHIDA_ESCURO = 0.27f
+    const val ALFA_ABA_ESCOLHIDA_CLARO = 0.10f
     /** Contorno fino dos filtros não escolhidos (#646466 sobre #464646 nos Meus Arquivos). */
     const val ALFA_CONTORNO_FILTRO = 0.14f
     /** Divisória dentro do cartão. */

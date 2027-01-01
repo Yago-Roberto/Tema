@@ -188,13 +188,17 @@ fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier
     ) { Text(texto, color = c, fontSize = Texto.BotaoTexto.sp.sp, maxLines = 1) }
 }
 
-/** Abas em pílula que dividem a largura por igual, com o destaque que desliza (dentro de uma tela, não as principais). */
+/**
+ * Abas dentro de uma tela (não as principais), dividindo a largura por igual. Só a escolhida tem pílula cinza, que
+ * desliza; as outras ficam só no texto, sem fundo nem contorno, como na Galeria e na Galaxy Store da Samsung
+ * (#464646 no escuro, #E4E4E6 no claro).
+ */
 @Composable
 fun Abas(nomes: List<String>, escolhida: Int, modifier: Modifier = Modifier, aoTocar: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val x by animateFloatAsState(escolhida.toFloat(), basica(), label = "aba")
-    val fundo = if (cs.escuro) cs.onBackground.copy(alpha = 0.2f) else cs.surfaceContainerLowest
-    Row(modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(cs.onBackground.copy(alpha = 0.08f)).padding(4.dp).drawBehind {
+    val fundo = cs.onBackground.copy(alpha = if (cs.escuro) Cores.ALFA_ABA_ESCOLHIDA_ESCURO else Cores.ALFA_ABA_ESCOLHIDA_CLARO)
+    Row(modifier.fillMaxWidth().height(48.dp).drawBehind {
         val l = size.width / nomes.size
         drawRoundRect(fundo, Offset(l * x, 0f), Size(l, size.height), CornerRadius(size.height / 2))
     }) {
@@ -202,7 +206,7 @@ fun Abas(nomes: List<String>, escolhida: Int, modifier: Modifier = Modifier, aoT
             val sel = i == escolhida
             Box(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).selectable(sel, role = Role.Tab) { aoTocar(i) },
                 contentAlignment = Alignment.Center) {
-                Text(n, fontSize = Texto.Pilula.sp.sp, fontWeight = if (sel) FontWeight.Medium else FontWeight.Normal,
+                Text(n, fontSize = Texto.Pilula.sp.sp, fontWeight = FontWeight(if (sel) Texto.PESO_ROTULO_ATIVO else 400),
                     color = if (sel) cs.onBackground else cs.onSurfaceVariant, maxLines = 1, autoSize = encolhe(Texto.Pilula.sp))
             }
         }
