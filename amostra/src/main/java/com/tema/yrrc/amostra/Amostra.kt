@@ -185,9 +185,9 @@ private fun Listas(e: Estado) {
         }
         item { EspacoRolagem(estado) }
     }
-    // Voltar ao topo: na amostra a lista é curta, então aparece já no terceiro item
+    // Voltar ao topo: na amostra a lista é curta, então aparece assim que o cabeçalho sai
     if (!e.selecionando) Box(Modifier.fillMaxSize()) {
-        BotaoVoltarAoTopo(estado, Modifier.align(Alignment.BottomCenter).acimaDaBarra(), aPartirDe = 3)
+        BotaoVoltarAoTopo(estado, Modifier.align(Alignment.BottomCenter).acimaDaBarra(), aPartirDe = 2)
     }
     if (e.selecionando) TopoSelecao(e.selecao.size, e.selecao.size == ITENS.size, {
         if (e.selecao.size == ITENS.size) e.selecao.clear() else { e.selecao.clear(); e.selecao.addAll(ITENS.map { it.id }) }
