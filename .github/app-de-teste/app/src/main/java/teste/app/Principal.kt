@@ -14,6 +14,6 @@ class Principal : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         check(Cores.Fundo.escuro == 0xFF000000)
-        setContent { Tema { AtrasDoVidro { BarraPilula(listOf(ItemBarra(Icones.Lista, "Lista"), ItemBarra(Icones.Grade, "Grade")), 0, {}) } } }
+        setContent { Tema { AtrasDoVidro { BarraPilula(listOf(ItemBarra("Lista"), ItemBarra("Grade")), 0, {}) } } }
     }
 }

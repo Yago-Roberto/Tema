@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Texto
 
@@ -101,12 +102,12 @@ fun TelaPesquisa(
     val entrada = remember { MutableTransitionState(false).apply { targetState = true } }
     LaunchedEffect(Unit) { foco.requestFocus() }
     fun buscar(t: String) { aoMudar(t); historico.adicionar(t); teclado?.hide() }
-    AnimatedVisibility(entrada, modifier, enter = fadeIn()) {
+    AnimatedVisibility(entrada, modifier, enter = fadeIn(linear(Movimento.MEDIA))) {
         Column(Modifier.fillMaxSize().background(cs.background).statusBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().height(Medidas.BARRA_RECOLHIDA.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 BotaoIcone(Icones.Voltar, aoVoltar)
                 Spacer(Modifier.width(4.dp))
-                AnimatedVisibility(entrada, Modifier.weight(1f), enter = scaleIn(initialScale = 0.9f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)) + fadeIn()) {
+                AnimatedVisibility(entrada, Modifier.weight(1f), enter = scaleIn(basica(), initialScale = 0.9f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0.5f)) + fadeIn(linear(Movimento.MEDIA))) {
                     CampoBusca(texto, aoMudar, dica, Modifier.focusRequester(foco), aoEnviar = { buscar(texto) })
                 }
                 Spacer(Modifier.width(6.dp))

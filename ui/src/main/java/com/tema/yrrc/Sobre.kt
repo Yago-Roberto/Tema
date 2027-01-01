@@ -98,8 +98,8 @@ fun TelaLicencas(licencas: List<Licenca>, aoVoltar: () -> Unit, modifier: Modifi
                     Column(Modifier.padding(vertical = 6.dp)) {
                         licencas.forEachIndexed { i, l ->
                             if (i > 0) Divisoria(20.dp)
-                            val giro by animateFloatAsState(if (aberta == i) 180f else 0f, label = "seta")
-                            Column(Modifier.fillMaxWidth().animateContentSize()) {
+                            val giro by animateFloatAsState(if (aberta == i) 180f else 0f, basica(), label = "seta")
+                            Column(Modifier.fillMaxWidth().animateContentSize(basica())) {
                                 Row(Modifier.fillMaxWidth().clickable { aberta = if (aberta == i) -1 else i }.padding(horizontal = 20.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {

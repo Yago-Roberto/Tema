@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Regras
 import com.tema.yrrc.valores.Texto
@@ -228,8 +229,9 @@ fun BarraTopo(
             if (rolando || estado.firstVisibleItemIndex != 0) return@collect
             val o = estado.firstVisibleItemScrollOffset.toFloat()
             if (o <= 0f || o >= faixa) return@collect
-            if (o < faixa / 2) estado.animateScrollBy(-o)
-            else if (estado.canScrollForward) estado.animateScrollBy(faixa - o)
+            // Termina de abrir ou fechar na curva básica (https://developer.samsung.com/one-ui/motion/basic.html)
+            if (o < faixa / 2) estado.animateScrollBy(-o, basica(Movimento.LONGA))
+            else if (estado.canScrollForward) estado.animateScrollBy(faixa - o, basica(Movimento.LONGA))
         }
     }
     // Sem cabeçalho que abre, a sombra e a pílula aparecem quando algo passa atrás da barra

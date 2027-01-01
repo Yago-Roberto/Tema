@@ -30,8 +30,13 @@ object Texto {
     val Grupo = Estilo(14f, 500, apoio = true)
     /** Detalhe do item, em cinza: o menor que o oficial recomenda. */
     val Detalhe = Estilo(13f, 400, apoio = true)
-    /** Rótulo da barra de baixo: SemiBold na aba ativa, Medium nas outras. Única exceção ao mínimo de 13 sp. */
+    /** Rótulo da barra de ações de baixo, embaixo do ícone: SemiBold na ativa, Medium nas outras. Única exceção ao mínimo de 13 sp. */
     val RotuloBarra = Estilo(11f, 500)
+    /**
+     * Aba da barra de baixo, só com texto (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). A página
+     * não dá tamanho; vale o da pílula, do projeto. SemiBold na aba escolhida.
+     */
+    val Aba = Estilo(15f, 500)
     const val PESO_ROTULO_ATIVO = 600
     /** Texto de licença, em fonte monoespaçada. */
     val Licenca = Estilo(11f, 400)

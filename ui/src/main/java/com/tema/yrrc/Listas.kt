@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Cores
 import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Texto
@@ -60,7 +63,7 @@ import com.tema.yrrc.valores.Texto
 @Composable
 fun Cartao(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
     Box(
-        modifier.fillMaxWidth().padding(horizontal = Medidas.CARTAO_BORDA.dp)
+        modifier.fillMaxWidth().padding(horizontal = Medidas.CARTAO_BORDA.dp) // 24 dp: https://developer.samsung.com/one-ui/layout/grid.html
             .clip(RoundedCornerShape(Medidas.CANTO_CARTAO.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
     ) { conteudo() }
 }
@@ -88,7 +91,7 @@ fun RotuloSecao(texto: String, modifier: Modifier = Modifier) {
 @Composable
 fun TituloGrupo(texto: String, aberto: Boolean, aoTocar: () -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    val giro by animateFloatAsState(if (aberto) 0f else -90f, label = "seta")
+    val giro by animateFloatAsState(if (aberto) 0f else -90f, basica(), label = "seta")
     Row(
         modifier.fillMaxWidth().clickable(onClickLabel = if (aberto) "Recolher" else "Abrir", onClick = aoTocar)
             .padding(start = Medidas.TEXTO_BORDA.dp, end = 18.dp, top = 14.dp, bottom = 8.dp),
@@ -149,10 +152,10 @@ fun LinhaChave(titulo: String, apoio: String?, ligada: Boolean, modifier: Modifi
 @Composable
 fun Chave(ligada: Boolean, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    // No escuro a cor de destaque é clara demais para a bolinha branca aparecer
-    val destaque = if (cs.escuro) lerp(cs.primary, cs.inversePrimary, 0.35f) else cs.primary
-    val trilha by animateColorAsState(if (ligada) destaque else cs.onSurface.copy(alpha = if (cs.escuro) 0.3f else 0.24f), label = "trilha")
-    val x by animateDpAsState(if (ligada) 14.dp else 2.dp, label = "bolinha")
+    // Cor do controle ativado do Tema (https://developer.samsung.com/one-ui/color/system.html)
+    val destaque = LocalCorDeControle.current.takeOrElse { if (cs.escuro) lerp(cs.primary, cs.inversePrimary, 0.35f) else cs.primary }
+    val trilha by animateColorAsState(if (ligada) destaque else cs.onSurface.copy(alpha = if (cs.escuro) 0.3f else 0.24f), basica(), label = "trilha")
+    val x by animateDpAsState(if (ligada) 14.dp else 2.dp, basica(), label = "bolinha")
     Box(modifier.size(32.dp, 20.dp).background(trilha, CircleShape)) {
         Box(Modifier.offset { IntOffset(x.roundToPx(), 2.dp.roundToPx()) }.size(16.dp).background(Color.White, CircleShape))
     }
@@ -212,14 +215,15 @@ fun Vazio(desenho: Desenho, texto: String, apoio: String? = null, modifier: Modi
 @Composable
 fun Marca(marcada: Boolean, modifier: Modifier = Modifier, tamanho: Dp = 24.dp) {
     val cs = MaterialTheme.colorScheme
-    val fundo by animateColorAsState(if (marcada) cs.primary else Color.Transparent, label = "marca")
+    val ligada = LocalCorDeControle.current.takeOrElse { cs.primary }
+    val fundo by animateColorAsState(if (marcada) ligada else Color.Transparent, basica(Movimento.CURTA), label = "marca")
     Canvas(modifier.size(tamanho).semantics { contentDescription = if (marcada) "Selecionado" else "Não selecionado" }) {
         val r = size.minDimension / 2f
         if (marcada) {
             drawCircle(fundo, r)
             val k = size.minDimension / 24f
             val p = Path().apply { moveTo(7f * k, 12.5f * k); lineTo(10.5f * k, 16f * k); lineTo(17f * k, 8.5f * k) }
-            drawPath(p, cs.onPrimary, style = Stroke(2.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Miter))
+            drawPath(p, Color(Cores.textoSobre(ligada.toArgb().toLong() and 0xFFFFFFFFL)), style = Stroke(2.2f * k, cap = StrokeCap.Round, join = StrokeJoin.Miter))
         } else {
             drawCircle(cs.onSurfaceVariant, r - 1.dp.toPx(), style = Stroke(1.6.dp.toPx()))
         }
