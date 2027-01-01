@@ -40,6 +40,15 @@ class Desenho(val nome: String, val tracos: List<Traco>) {
     /** Os mesmos traços com outra espessura, como o 2,0 dos ícones sobre o visor da Câmera. */
     fun comTraco(espessura: Float) = Desenho(nome, tracos.map { if (it.espessura <= 0f) it else Traco(it.d, espessura) })
 
+    /**
+     * A versão cheia, para a aba ativa da barra de baixo (escolha do Yago em 01/01/2027): cada forma fechada ganha
+     * preenchimento e mantém o traço, então fica do mesmo tamanho que a de contorno. Linhas abertas e formas que já
+     * eram cheias ficam como estão.
+     */
+    fun cheio() = Desenho(nome, tracos.flatMap { t ->
+        if (t.espessura > 0f && t.d.trimEnd().endsWith("Z", ignoreCase = true)) listOf(Traco(t.d, 0f), t) else listOf(t)
+    })
+
     /** O mesmo desenho com outro nome falado. */
     fun chamado(outro: String) = Desenho(outro, tracos)
 

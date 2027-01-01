@@ -58,4 +58,11 @@ class LogicaTest {
     @Test fun detalheJuntaCampos() {
         assertEquals("PDF · 2 MB · Hoje", detalhe("PDF", null, "2 MB", "", "Hoje"))
     }
+
+    @Test fun iconeCheioPreencheSoAsFormasFechadas() {
+        val d = Desenho("Teste", listOf(Traco("M1,1 H5 V5 Z", 1.6f), Traco("M1,8 L9,8", 1.6f), Traco("M2,2 A1,1 0 1 0 4,2 Z", 0f)))
+        val c = d.cheio()
+        assertEquals(listOf(0f, 1.6f, 1.6f, 0f), c.tracos.map { it.espessura })
+        assertEquals("Teste", c.nome)
+    }
 }

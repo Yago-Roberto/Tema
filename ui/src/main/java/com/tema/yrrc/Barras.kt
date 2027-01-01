@@ -54,8 +54,11 @@ import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Regras
 import com.tema.yrrc.valores.Texto
 
-/** Uma aba da barra de baixo. */
-class ItemBarra(val desenho: Desenho, val rotulo: String)
+/**
+ * Uma aba da barra de baixo. [cheio] é o ícone da aba ativa; por padrão, as formas fechadas de [desenho] preenchidas
+ * ([Desenho.cheio]). Um app pode passar o seu quando o preenchimento automático não serve (uma forma com furo).
+ */
+class ItemBarra(val desenho: Desenho, val rotulo: String, val cheio: Desenho = desenho.cheio())
 
 /** Uma ação da barra de seleção. */
 class Acao(val desenho: Desenho, val rotulo: String, val ativa: Boolean = true, val aoTocar: () -> Unit)
@@ -91,8 +94,8 @@ private fun larguraDasAbas(rotulos: List<String>): Dp {
 
 /**
  * Barra de baixo das abas principais, no padrão da Galeria: pílula de vidro fosco de 60 dp, aba de 77 dp, indicador
- * de 85 × 45 dp em cinza neutro, rótulo de 11 sp, com a mesma folga de 7,5 dp entre o indicador e a borda em volta toda. Ativa em branco (preto no claro), as outras em cinza; nunca na cor
- * da paleta. Tocar troca a aba e só o indicador desliza. Até 5 abas (ideal 4). Some no modo de seleção.
+ * de 85 × 45 dp em cinza neutro, rótulo de 11 sp, com a mesma folga de 7,5 dp entre o indicador e a borda em volta toda. Ativa em branco (preto no claro), com o ícone
+ * cheio, as outras em cinza e de contorno; nunca na cor da paleta. Tocar troca a aba e só o indicador desliza. Até 5 abas (ideal 4). Some no modo de seleção.
  */
 @Composable
 fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
@@ -114,7 +117,7 @@ fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, 
         itens.forEachIndexed { i, item ->
             val sel = i == escolhido
             val cor = if (sel) cs.onBackground else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA)
-            ItemDaBarra(item.desenho, item.rotulo, cor, sel,
+            ItemDaBarra(if (sel) item.cheio else item.desenho, item.rotulo, cor, sel,
                 Modifier.width(aba).selectable(sel, role = Role.Tab, interactionSource = null, indication = null) { aoTocar(i) })
         }
     }
