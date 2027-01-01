@@ -57,4 +57,11 @@ object Regras {
 
     /** O cabeçalho fica aberto se a pessoa o deixou mais aberto que fechado. */
     fun cabecalhoRecolhido(progresso: Float): Boolean = progresso >= 0.5f
+
+    /**
+     * Celular deitado (janela mais larga que alta e baixa demais para o cabeçalho abrir): as telas principais ficam
+     * sem título, só com os botões no topo, como a Galeria. Telas de dentro ([deDentro], com voltar) mantêm o título.
+     */
+    fun soBotoesNoTopo(larguraDp: Float, alturaDp: Float, deDentro: Boolean): Boolean =
+        !deDentro && larguraDp > alturaDp && alturaDp < Medidas.CABECALHO_ALTURA_MINIMA_TELA
 }

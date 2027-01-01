@@ -179,6 +179,8 @@ fun Modifier.sombraDoTopo(ate: Float = 0.72f, forca: Float = 0.96f): Modifier {
  * barra recolhe sobre a lista, a fila de botões ganha uma pílula de vidro. [extras] é para um botão que precisa de
  * algo próprio, como um menu de escolhas; ele entra antes das ações e conta no limite de 3, que fica com quem chama.
  *
+ * Com o celular deitado, as telas principais (sem voltar) ficam sem título, só com os botões, como a Galeria.
+ *
  * Use com [CabecalhoTitulo] como primeiro item e [EspacoRolagem] como último da mesma lista, e com
  * [rememberListaComCabecalho] para lembrar o estado.
  */
@@ -214,6 +216,11 @@ fun BarraTopo(
     val progresso = progressoTitulo(estado)
     val preso = aoVoltar != null
     val dens = LocalDensity.current
+    // Celular deitado: as telas principais ficam só com os botões no topo, como a Galeria
+    val janela = tamanhoJanela()
+    val soBotoes = parte == null && inicio == null && with(dens) {
+        Regras.soBotoesNoTopo(janela.width.toDp().value, janela.height.toDp().value, preso)
+    }
     LaunchedEffect(estado, m.faixa) {
         val faixa = m.faixa
         if (faixa <= 0f) return@LaunchedEffect
@@ -302,6 +309,7 @@ fun BarraTopo(
             val yFinal = m.topo + (m.barra - pequeno.height) / 2f
             val x = xG + (xPequeno - xG) * f
             val y = yG + (yFinal - yG) * f
+            if (soBotoes) return@layout
             grande.placeWithLayer(x.toInt(), y.toInt()) {
                 scaleX = escala; scaleY = escala; transformOrigin = TransformOrigin(0f, 0f)
                 alpha = 1f - faixaAlfa(0.55f, 0.9f)

@@ -95,4 +95,11 @@ class ValoresTest {
         assertEquals(t.map { it.sp }.sortedDescending(), t.map { it.sp })
         assertTrue(t.filter { it !== Texto.RotuloBarra }.all { it.sp >= 13f })
     }
+
+    @Test fun celularDeitadoSemTitulo() {
+        assertTrue(Regras.soBotoesNoTopo(780f, 360f, deDentro = false))
+        assertFalse(Regras.soBotoesNoTopo(780f, 360f, deDentro = true))
+        assertFalse(Regras.soBotoesNoTopo(360f, 780f, deDentro = false))
+        assertFalse(Regras.soBotoesNoTopo(1280f, 800f, deDentro = false))
+    }
 }
