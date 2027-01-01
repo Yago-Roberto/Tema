@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -62,7 +63,9 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
     // Trocar a fonte nas configurações recria a tela, então basta ler uma vez por configuração
     val config = LocalConfiguration.current
     val letras = remember(ctx, config) { tipografia(familiaDoSistema(ctx)) }
-    val titulo = remember(ctx, config, escuro) { destaqueDoSistema(ctx) } ?: esquema.primary
+    // Título grande: o matiz da paleta com a saturação alta dos apps da Samsung; sem paleta, o azul de reserva
+    val base = remember(ctx, config, escuro) { destaqueDoSistema(ctx) } ?: esquema.primary
+    val titulo = if (paleta) Color(Cores.vivo(base.toArgb().toLong() and 0xFFFFFFFFL, Cores.Fundo.de(escuro), escuro)) else base
     MaterialTheme(colorScheme = esquema, typography = letras) {
         CompositionLocalProvider(LocalCorDoTitulo provides titulo, LocalCorDeControle provides controle) {
             ProvideTextStyle(textoPadrao(letras), conteudo)
@@ -71,8 +74,8 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
 }
 
 /**
- * Cor do título grande do cabeçalho: a cor de destaque do tema do aparelho, a mesma das Configurações da One UI (mais
- * viva que o primary do Material). Fora de um [Tema], a cor do texto.
+ * Cor do título do cabeçalho, grande e recolhido: o matiz da paleta do aparelho em tom vivo ([Cores.vivo]), como nos
+ * apps da Samsung, e não o tom pastel do primary do Material. Fora de um [Tema], a cor do texto.
  */
 val LocalCorDoTitulo = staticCompositionLocalOf { Color.Unspecified }
 

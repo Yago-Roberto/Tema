@@ -85,10 +85,10 @@ import com.tema.yrrc.valores.Medidas
 import dev.chrisbanes.haze.rememberHazeState
 
 private val ABAS = listOf(
-    ItemBarra("Listas"),
-    ItemBarra("Controles"),
-    ItemBarra("Janelas"),
-    ItemBarra("Ícones"),
+    ItemBarra(Icones.Lista, "Listas"),
+    ItemBarra(Icones.Configuracoes, "Controles"),
+    ItemBarra(Icones.Copiar, "Janelas"),
+    ItemBarra(Icones.Grade, "Ícones"),
 )
 
 @Composable

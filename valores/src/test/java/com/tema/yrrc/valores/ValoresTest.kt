@@ -143,4 +143,21 @@ class ValoresTest {
         assertTrue(Cores.contraste(azul.claro, Cores.Cartao.claro) >= 4.5)
         assertTrue(Cores.contraste(azul.claro, Cores.Fundo.claro) < 4.5)
     }
+
+    @Test fun tituloVivo() {
+        // Verde pastel da paleta no escuro vira um verde vivo perto do #6FDF4C do Gravador de voz da Samsung
+        val (h, sat, l) = Cores.hsl(Cores.vivo(0xFFA6D394, Cores.Fundo.escuro, true))
+        assertEquals(Cores.hsl(0xFF6FDF4C).first, h, 4.0)
+        assertEquals(0.70, sat, 0.02)
+        assertEquals(0.59, l, 0.02)
+        // Qualquer matiz dá 4,5:1 sobre o fundo, no claro e no escuro
+        for (base in listOf(0xFFA6D394, 0xFFAAC7FF, 0xFFE0C66A, 0xFFD0BCFF, 0xFFFFB4AB, 0xFF80D5D0)) {
+            assertTrue(Cores.contraste(Cores.vivo(base, Cores.Fundo.escuro, true), Cores.Fundo.escuro) >= 4.5)
+            assertTrue(Cores.contraste(Cores.vivo(base, Cores.Fundo.claro, false), Cores.Fundo.claro) >= 4.5)
+        }
+        // Cinza continua cinza
+        assertEquals(0xFF888888, Cores.vivo(0xFF888888, Cores.Fundo.escuro, true))
+        // Ida e volta do HSL
+        assertEquals(0xFF6FDF4C, Cores.deHsl(Cores.hsl(0xFF6FDF4C).first, Cores.hsl(0xFF6FDF4C).second, Cores.hsl(0xFF6FDF4C).third))
+    }
 }

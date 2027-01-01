@@ -195,7 +195,7 @@ fun BarraTopo(
     menu: List<ItemDeMenu> = emptyList(),
     fimDoMenu: ItemDeMenu? = null,
     extras: (@Composable RowScope.() -> Unit)? = null,
-    /** Título grande na cor de destaque do sistema, como nas Configurações; no modo de seleção fica na cor do texto. */
+    /** Título na cor viva da paleta, aberto e recolhido, como nos apps da Samsung; no modo de seleção fica na cor do texto. */
     tituloDestaque: Boolean = true,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -267,13 +267,15 @@ fun BarraTopo(
                     }
                 }
             }
+            // O título fica no mesmo tom aberto e recolhido, como nos apps da Samsung
+            val corTitulo = if (tituloDestaque) LocalCorDoTitulo.current.takeOrElse { cs.onBackground } else cs.onBackground
             Text(titulo, fontSize = Texto.TituloGrande.sp.sp, fontWeight = FontWeight(Texto.TituloGrande.peso),
-                color = if (tituloDestaque) LocalCorDoTitulo.current.takeOrElse { cs.onBackground } else cs.onBackground,
+                color = corTitulo,
                 textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 46.sp,
                 autoSize = encolhe(Texto.TituloGrande.sp).takeIf { titulo.length > 14 })
             Text(apoio ?: "", fontSize = Texto.Apoio.sp.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
             androidx.compose.foundation.layout.Column {
-                Text(titulo, fontSize = Texto.TituloBarra.sp.sp, color = cs.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(titulo, fontSize = Texto.TituloBarra.sp.sp, color = corTitulo, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (fixa) Text(apoio ?: "", fontSize = Texto.Detalhe.sp.sp, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },

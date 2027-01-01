@@ -55,8 +55,12 @@ import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Regras
 import com.tema.yrrc.valores.Texto
 
-/** Uma aba da barra de baixo: só texto (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). */
-class ItemBarra(val rotulo: String)
+/**
+ * Uma aba da barra de baixo: ícone de contorno com rótulo, e o ícone [cheio] quando escolhida, como nos apps da
+ * Samsung. A página oficial pede só texto (https://developer.samsung.com/one-ui/comp/bottom-navigation.html), mas o
+ * Yago preferiu o que os apps fazem.
+ */
+class ItemBarra(val desenho: Desenho, val rotulo: String, val cheio: Desenho = desenho.cheio())
 
 /** Uma ação da barra de seleção. */
 class Acao(val desenho: Desenho, val rotulo: String, val ativa: Boolean = true, val aoTocar: () -> Unit)
@@ -91,16 +95,17 @@ private fun larguraDasAbas(rotulos: List<String>, tamanho: Float = Texto.RotuloB
 }
 
 /**
- * Barra de baixo das abas principais: abas só com texto, menos de 4 e no máximo 5, trocadas por toque e nunca por
- * deslize (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). A aba escolhida fica na cor do app
- * (https://developer.samsung.com/one-ui/color/system.html); as outras, na cor do texto a 70%. A página é omissa
- * sobre altura, indicador e cor de estado: a pílula de vidro de 60 dp e o indicador cinza de 45 dp de altura são do
+ * Barra de baixo das abas principais, menos de 4 e no máximo 5, trocadas por toque e nunca por deslize
+ * (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). Cada aba tem ícone e rótulo pequeno; a escolhida
+ * fica com o ícone cheio, na cor do app (https://developer.samsung.com/one-ui/color/system.html), e só ela tem a
+ * pílula cinza atrás; as outras ficam na cor do texto a 70%, sem fundo. Ícone com rótulo e pílula só na escolhida vêm
+ * dos apps da Samsung, não da página (escolha do Yago). A pílula de vidro de 60 dp e o indicador de 45 dp são do
  * projeto. Some no modo de seleção. Em tela média ou maior, use o [TrilhoDeAbas] no lugar.
  */
 @Composable
 fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    val aba = larguraDasAbas(itens.map { it.rotulo }, Texto.Aba.sp)
+    val aba = larguraDasAbas(itens.map { it.rotulo })
     val x by animateFloatAsState(escolhido.toFloat(), basica(), label = "indicador")
     val indicador = cs.onBackground.copy(alpha = Cores.ALFA_INDICADOR)
     Row(
@@ -116,38 +121,33 @@ fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, 
     ) {
         itens.forEachIndexed { i, item ->
             val sel = i == escolhido
-            AbaDeTexto(item.rotulo, sel, Modifier.width(aba).height(Medidas.BARRA_ITEM.dp)
-                .selectable(sel, role = Role.Tab, interactionSource = null, indication = null) { aoTocar(i) })
+            ItemDaBarra(if (sel) item.cheio else item.desenho, item.rotulo, corDaAba(sel), sel,
+                Modifier.width(aba).selectable(sel, role = Role.Tab, interactionSource = null, indication = null) { aoTocar(i) })
         }
     }
 }
 
 /**
  * As abas principais numa coluna na lateral, para tela média ou maior, que pede trilho de navegação no lugar da barra
- * de baixo (https://developer.samsung.com/one-ui/largescreen-and-foldable/intro.html). Só texto, como a barra.
+ * de baixo (https://developer.samsung.com/one-ui/largescreen-and-foldable/intro.html). Ícone e rótulo, como a barra.
  */
 @Composable
 fun TrilhoDeAbas(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
-    val indicador = MaterialTheme.colorScheme.onBackground.copy(alpha = Cores.ALFA_INDICADOR)
     Column(modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
         itens.forEachIndexed { i, item ->
             val sel = i == escolhido
-            AbaDeTexto(item.rotulo, sel, Modifier.fillMaxWidth().height(Medidas.BARRA_ITEM.dp).clip(CircleShape)
-                .then(if (sel) Modifier.background(indicador) else Modifier)
-                .selectable(sel, role = Role.Tab) { aoTocar(i) })
+            ItemDaBarra(if (sel) item.cheio else item.desenho, item.rotulo, corDaAba(sel), sel,
+                Modifier.fillMaxWidth().clip(CircleShape).selectable(sel, role = Role.Tab) { aoTocar(i) }, destaque = sel)
         }
     }
 }
 
+/** Cor da aba: a do app na escolhida, a do texto a 70% nas outras. */
 @Composable
-private fun AbaDeTexto(rotulo: String, escolhida: Boolean, modifier: Modifier) {
+private fun corDaAba(escolhida: Boolean): Color {
     val cs = MaterialTheme.colorScheme
     val cor by animateColorAsState(if (escolhida) cs.primary else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA), basica(Movimento.CURTA), label = "aba")
-    Box(modifier, contentAlignment = Alignment.Center) {
-        Text(rotulo, Modifier.padding(horizontal = 8.dp), color = cor, fontSize = Texto.Aba.sp.sp, autoSize = encolhe(Texto.Aba.sp),
-            fontWeight = FontWeight(if (escolhida) Texto.PESO_ROTULO_ATIVO else Texto.Aba.peso),
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-    }
+    return cor
 }
 
 /**
