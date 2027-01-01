@@ -40,6 +40,8 @@ import com.tema.yrrc.Acao
 import com.tema.yrrc.AcaoTopo
 import com.tema.yrrc.BarraAcoes
 import com.tema.yrrc.BarraPilula
+import com.tema.yrrc.acimaDaBarra
+import com.tema.yrrc.BotaoVoltarAoTopo
 import com.tema.yrrc.BarraTopo
 import com.tema.yrrc.BotaoPilula
 import com.tema.yrrc.BotaoTexto
@@ -183,6 +185,10 @@ private fun Listas(e: Estado) {
         }
         item { EspacoRolagem(estado) }
     }
+    // Voltar ao topo: na amostra a lista é curta, então aparece já no terceiro item
+    if (!e.selecionando) Box(Modifier.fillMaxSize()) {
+        BotaoVoltarAoTopo(estado, Modifier.align(Alignment.BottomCenter).acimaDaBarra(), aPartirDe = 3)
+    }
     if (e.selecionando) TopoSelecao(e.selecao.size, e.selecao.size == ITENS.size, {
         if (e.selecao.size == ITENS.size) e.selecao.clear() else { e.selecao.clear(); e.selecao.addAll(ITENS.map { it.id }) }
     }, estado)
@@ -262,6 +268,13 @@ private fun Controles(e: Estado) = TelaDeAba("Controles", "Chaves, escolhas e bo
                 Marca(true); Spacer(Modifier.width(12.dp)); Marca(false)
             }
         }
+    }
+    item { RotuloSecao("Cores do sistema") }
+    item {
+        // Para conferir no aparelho o que o sistema entrega com a paleta ligada e desligada
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        val escuro = androidx.compose.foundation.isSystemInDarkTheme()
+        Cartao { Linha("Cores que o app recebe", com.tema.yrrc.coresDoSistema(ctx, escuro), {}) }
     }
     item { RotuloSecao("Lista vazia") }
     item { Vazio(Icones.Pasta, "Nenhum arquivo aqui", "Os arquivos que você abrir aparecem nesta lista.", botao = "Abrir arquivo", aoTocar = {}) }

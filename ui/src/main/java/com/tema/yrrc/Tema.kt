@@ -65,9 +65,11 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
     val letras = remember(ctx, config) { tipografia(familiaDoSistema(ctx)) }
     // Título grande: o matiz da paleta com a saturação alta dos apps da Samsung; sem paleta, o azul de reserva
     val base = remember(ctx, config, escuro) { destaqueDoSistema(ctx) } ?: esquema.primary
-    val titulo = if (paleta) Color(Cores.vivo(base.toArgb().toLong() and 0xFFFFFFFFL, Cores.Fundo.de(escuro), escuro)) else base
+    val argb = base.toArgb().toLong() and 0xFFFFFFFFL
+    val titulo = if (paleta) Color(Cores.vivo(argb, Cores.Fundo.de(escuro), escuro)) else base
+    val filtro = if (paleta) Color(Cores.vivoCheio(argb)) else Color(Cores.AzulSamsung.PRIMARIO)
     MaterialTheme(colorScheme = esquema, typography = letras) {
-        CompositionLocalProvider(LocalCorDoTitulo provides titulo, LocalCorDeControle provides controle) {
+        CompositionLocalProvider(LocalCorDoTitulo provides titulo, LocalCorDeControle provides controle, LocalCorDeFiltro provides filtro) {
             ProvideTextStyle(textoPadrao(letras), conteudo)
         }
     }
@@ -78,6 +80,19 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
  * apps da Samsung, e não o tom pastel do primary do Material. Fora de um [Tema], a cor do texto.
  */
 val LocalCorDoTitulo = staticCompositionLocalOf { Color.Unspecified }
+
+/** Fundo do filtro escolhido ([Pilula]): o matiz vivo, mais escuro ([Cores.vivoCheio]). Fora de um [Tema], o primary. */
+val LocalCorDeFiltro = staticCompositionLocalOf { Color.Unspecified }
+
+/**
+ * As cores que o sistema entrega ao app, para conferir num aparelho com a paleta ligada e desligada: a de destaque do
+ * tema do aparelho e o primary da paleta dinâmica, em #RRGGBB. Não há jeito público de saber se a paleta está ligada.
+ */
+fun coresDoSistema(ctx: Context, escuro: Boolean): String {
+    fun hex(c: Color?) = c?.let { "#%06X".format(it.toArgb() and 0xFFFFFF) } ?: "nenhuma"
+    val dinamico = if (temPaleta()) (if (escuro) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)).primary else null
+    return "destaque ${hex(destaqueDoSistema(ctx))} · paleta ${hex(dinamico)}"
+}
 
 /** Cor do controle ativado (interruptor, caixa de seleção). Fora de um [Tema], o primary. */
 val LocalCorDeControle = staticCompositionLocalOf { Color.Unspecified }

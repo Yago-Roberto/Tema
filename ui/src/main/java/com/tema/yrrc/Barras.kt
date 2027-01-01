@@ -40,6 +40,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import kotlinx.coroutines.launch
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.layout.size
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
@@ -82,7 +91,7 @@ fun espacoDaBarra(): Dp {
     return (Regras.distanciaDoPe(area.value) + Regras.alturaBarra + 24f).dp
 }
 
-/** Largura das abas: 77 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. Todas ficam iguais. */
+/** Largura das abas: 82 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. Todas ficam iguais. */
 @Composable
 private fun larguraDasAbas(rotulos: List<String>, tamanho: Float = Texto.RotuloBarra.sp): Dp {
     val medidor = rememberTextMeasurer()
@@ -96,18 +105,18 @@ private fun larguraDasAbas(rotulos: List<String>, tamanho: Float = Texto.RotuloB
 
 /**
  * Barra de baixo das abas principais, menos de 4 e no máximo 5, trocadas por toque e nunca por deslize
- * (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). Cada aba tem ícone e rótulo pequeno; a escolhida
- * fica com o ícone cheio, na cor do app (https://developer.samsung.com/one-ui/color/system.html), e só ela tem a
- * pílula cinza atrás; as outras ficam na cor do texto a 70%, sem fundo. Ícone com rótulo e pílula só na escolhida vêm
- * dos apps da Samsung, não da página (escolha do Yago). A pílula de vidro de 60 dp e o indicador de 45 dp são do
- * projeto. Some no modo de seleção. Em tela média ou maior, use o [TrilhoDeAbas] no lugar.
+ * (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). Medidas e cores do Telefone da Samsung, a
+ * referência escolhida pelo Yago: cada aba tem ícone e rótulo pequeno; a escolhida fica com o ícone cheio e o texto na
+ * cor viva do app, e só ela tem a pílula atrás, na mesma cor a 15%; as outras ficam na cor do texto a 70%, sem fundo.
+ * Vidro de 64 dp e pílula de 55 dp, a 4,5 dp da borda em volta toda. Some no modo de seleção. Em tela média ou maior,
+ * use o [TrilhoDeAbas] no lugar.
  */
 @Composable
 fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
     val aba = larguraDasAbas(itens.map { it.rotulo })
     val x by animateFloatAsState(escolhido.toFloat(), basica(), label = "indicador")
-    val indicador = cs.onBackground.copy(alpha = Cores.ALFA_INDICADOR)
+    val indicador = corDaAba(true).copy(alpha = Cores.ALFA_INDICADOR_COR)
     Row(
         modifier.vidro(CircleShape)
             .padding(horizontal = Medidas.BARRA_FOLGA_LATERAL.dp, vertical = Medidas.BARRA_FOLGA_VERTICAL.dp)
@@ -137,16 +146,18 @@ fun TrilhoDeAbas(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit,
         itens.forEachIndexed { i, item ->
             val sel = i == escolhido
             ItemDaBarra(if (sel) item.cheio else item.desenho, item.rotulo, corDaAba(sel), sel,
-                Modifier.fillMaxWidth().clip(CircleShape).selectable(sel, role = Role.Tab) { aoTocar(i) }, destaque = sel)
+                Modifier.fillMaxWidth().clip(CircleShape).then(if (sel) Modifier.background(corDaAba(true).copy(alpha = Cores.ALFA_INDICADOR_COR)) else Modifier)
+                    .selectable(sel, role = Role.Tab) { aoTocar(i) })
         }
     }
 }
 
-/** Cor da aba: a do app na escolhida, a do texto a 70% nas outras. */
+/** Cor da aba: a viva do app na escolhida, como o título; a do texto a 70% nas outras. */
 @Composable
 private fun corDaAba(escolhida: Boolean): Color {
     val cs = MaterialTheme.colorScheme
-    val cor by animateColorAsState(if (escolhida) cs.primary else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA), basica(Movimento.CURTA), label = "aba")
+    val viva = LocalCorDoTitulo.current.takeOrElse { cs.primary }
+    val cor by animateColorAsState(if (escolhida) viva else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA), basica(Movimento.CURTA), label = "aba")
     return cor
 }
 
@@ -204,4 +215,34 @@ fun BarraAcoes(acoes: List<Acao>, visivel: Boolean, modifier: Modifier = Modifie
             }
         }
     }
+}
+
+/**
+ * Botão redondo de voltar ao topo, para listas longas: aparece depois de [aPartirDe] itens, centrado acima da barra de
+ * baixo, e leva a lista ao começo. Vidro como o dos botões do topo e ícone de seta com traço, como no Telefone da
+ * Samsung (referência do Yago); a página oficial não tem esse botão. Use dentro de um Box, com
+ * `align(Alignment.BottomCenter)` e [acimaDaBarra].
+ */
+@Composable
+fun BotaoVoltarAoTopo(estado: LazyListState, modifier: Modifier = Modifier, aPartirDe: Int = 8) {
+    val cs = MaterialTheme.colorScheme
+    val visivel by remember(estado, aPartirDe) { derivedStateOf { Regras.mostraVoltarAoTopo(estado.firstVisibleItemIndex, aPartirDe) } }
+    val escopo = rememberCoroutineScope()
+    AnimatedVisibility(visivel, modifier,
+        enter = fadeIn(basica(Movimento.CURTA)) + scaleIn(basica(Movimento.CURTA), initialScale = 0.8f),
+        exit = fadeOut(basica(Movimento.CURTA)) + scaleOut(basica(Movimento.CURTA), targetScale = 0.8f)) {
+        Box(
+            Modifier.size(Medidas.BOTAO_TOPO.dp)
+                .shadow(6.dp, CircleShape, clip = false, ambientColor = Color.Black.copy(alpha = 0.18f), spotColor = Color.Black.copy(alpha = 0.18f))
+                .vidro(CircleShape, tom = cs.surfaceContainerLowest, opacidade = 0.82f),
+            contentAlignment = Alignment.Center,
+        ) { BotaoIcone(Icones.Topo, { escopo.launch { estado.animateScrollToItem(0) } }, tamanho = Medidas.BOTAO_TOPO.dp) }
+    }
+}
+
+/** Distância do pé da tela até o botão de voltar ao topo, logo acima da barra de baixo. */
+@Composable
+fun Modifier.acimaDaBarra(): Modifier {
+    val area = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return padding(bottom = Regras.acimaDaBarra(area.value).dp)
 }

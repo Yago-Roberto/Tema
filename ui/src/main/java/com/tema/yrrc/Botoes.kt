@@ -39,6 +39,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -132,10 +135,13 @@ private fun Balao(texto: String, aoSumir: () -> Unit) {
 @Composable
 fun Pilula(texto: String, escolhida: Boolean, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val fundo by animateColorAsState(if (escolhida) cs.onBackground else cs.surfaceContainerHigh, basica(Movimento.CURTA), label = "pilula")
-    val frente by animateColorAsState(if (escolhida) cs.background else cs.onBackground, basica(Movimento.CURTA), label = "texto")
+    // Como nos Meus Arquivos da Samsung: o escolhido cheio na cor viva do app; os outros em cinza, com contorno fino
+    val viva = LocalCorDeFiltro.current.takeOrElse { cs.primary }
+    val fundo by animateColorAsState(if (escolhida) viva else cs.surfaceContainerHigh, basica(Movimento.CURTA), label = "pilula")
+    val frente by animateColorAsState(if (escolhida) Color(Cores.textoSobre(viva.toArgb().toLong() and 0xFFFFFFFFL)) else cs.onBackground, basica(Movimento.CURTA), label = "texto")
+    val contorno = if (escolhida) Color.Transparent else cs.onBackground.copy(alpha = Cores.ALFA_CONTORNO_FILTRO)
     Box(
-        modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo)
+        modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo).border(1.dp, contorno, CircleShape)
             .selectable(escolhida, role = Role.Tab, onClick = aoTocar).padding(horizontal = Medidas.PILULA_FOLGA.dp),
         contentAlignment = Alignment.Center,
     ) { Text(texto, color = frente, fontSize = Texto.Pilula.sp.sp, maxLines = 1) }

@@ -33,6 +33,8 @@ class PrintsTest {
 
     @Test fun telas() {
         shell("settings put global animator_duration_scale 0")
+        // Sem a janela de "não está respondendo" do sistema por cima dos prints
+        shell("settings put global hide_error_dialogs 1")
         // O cabeçalho lembra o estado entre aberturas; os prints começam com ele aberto
         ctx.getSharedPreferences("tema_cabecalhos", 0).edit().clear().commit()
         ctx.getSharedPreferences("tema_buscas", 0).edit()
@@ -45,6 +47,9 @@ class PrintsTest {
             print("01_lista_$tema", 2500)
             shell("input swipe 540 1600 540 700 300")
             print("02_lista_recolhida_$tema")
+            shell("input swipe 540 1600 540 700 300")
+            print("02b_voltar_ao_topo_$tema")
+            shell("input swipe 540 700 540 1800 300")
             shell("input swipe 540 700 540 1800 300")
             f { selecionando = true; selecao.addAll(listOf(1, 3)) }
             print("03_selecao_$tema")
@@ -77,6 +82,6 @@ class PrintsTest {
         }
         shell("cmd uimode night no")
         shell("settings put global animator_duration_scale 1")
-        assertTrue("nenhum print salvo", (pasta.list()?.size ?: 0) >= 28)
+        assertTrue("nenhum print salvo", (pasta.list()?.size ?: 0) >= 30)
     }
 }
