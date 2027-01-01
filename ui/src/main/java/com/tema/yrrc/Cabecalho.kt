@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.ui.layout.Layout
@@ -169,7 +170,7 @@ fun Modifier.sombraDoTopo(ate: Float = 0.72f, forca: Float = 0.96f): Modifier {
 /* ---------- cabeçalho ---------- */
 
 /**
- * Cabeçalho que recolhe. Aberto, mostra o título de 40 sp Light centralizado e a linha de apoio de 16 sp; ao rolar, o
+ * Cabeçalho que recolhe. Aberto, mostra o título de 40 sp, forte e na cor de destaque do sistema, centralizado e a linha de apoio de 16 sp; ao rolar, o
  * título encolhe e desliza até a barra recolhida de 56 dp (19 sp, 24 dp da borda ou 66 dp com voltar). Soltar no meio
  * termina de abrir ou fechar.
  *
@@ -191,6 +192,8 @@ fun BarraTopo(
     menu: List<ItemDeMenu> = emptyList(),
     fimDoMenu: ItemDeMenu? = null,
     extras: (@Composable RowScope.() -> Unit)? = null,
+    /** Título grande na cor de destaque do sistema, como nas Configurações; no modo de seleção fica na cor do texto. */
+    tituloDestaque: Boolean = true,
 ) {
     val cs = MaterialTheme.colorScheme
     val m = medidasTopo()
@@ -255,7 +258,8 @@ fun BarraTopo(
                     }
                 }
             }
-            Text(titulo, fontSize = Texto.TituloGrande.sp.sp, fontWeight = FontWeight.Light, color = cs.onBackground,
+            Text(titulo, fontSize = Texto.TituloGrande.sp.sp, fontWeight = FontWeight(Texto.TituloGrande.peso),
+                color = if (tituloDestaque) LocalCorDoTitulo.current.takeOrElse { cs.onBackground } else cs.onBackground,
                 textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 46.sp,
                 autoSize = encolhe(Texto.TituloGrande.sp).takeIf { titulo.length > 14 })
             Text(apoio ?: "", fontSize = Texto.Apoio.sp.sp, color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 2)
@@ -317,7 +321,7 @@ fun BarraTopo(
 /** Cabeçalho do modo de seleção: "3 selecionados" com o círculo "Tudo" à esquerda. */
 @Composable
 fun TopoSelecao(marcados: Int, todos: Boolean, aoMarcarTudo: () -> Unit, estado: LazyListState, apoio: String? = null) =
-    BarraTopo(Regras.tituloSelecao(marcados), apoio, estado, inicio = { MarcarTudo(todos, aoMarcarTudo) })
+    BarraTopo(Regras.tituloSelecao(marcados), apoio, estado, inicio = { MarcarTudo(todos, aoMarcarTudo) }, tituloDestaque = false)
 
 /**
  * Linha de botões de 44 dp no topo, para as telas sem cabeçalho grande, em que a tela inteira é a ferramenta

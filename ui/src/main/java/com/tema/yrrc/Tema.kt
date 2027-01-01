@@ -14,7 +14,9 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -44,8 +46,24 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
     // Trocar a fonte nas configurações recria a tela, então basta ler uma vez por configuração
     val config = LocalConfiguration.current
     val letras = remember(ctx, config) { tipografia(familiaDoSistema(ctx)) }
-    MaterialTheme(colorScheme = esquema, typography = letras) { ProvideTextStyle(textoPadrao(letras), conteudo) }
+    val titulo = remember(ctx, config, escuro) { destaqueDoSistema(ctx) } ?: esquema.primary
+    MaterialTheme(colorScheme = esquema, typography = letras) {
+        CompositionLocalProvider(LocalCorDoTitulo provides titulo) { ProvideTextStyle(textoPadrao(letras), conteudo) }
+    }
 }
+
+/**
+ * Cor do título grande do cabeçalho: a cor de destaque do tema do aparelho, a mesma das Configurações da One UI (mais
+ * viva que o primary do Material). Fora de um [Tema], a cor do texto.
+ */
+val LocalCorDoTitulo = staticCompositionLocalOf { Color.Unspecified }
+
+/** A cor de destaque do tema do fabricante (colorAccent do DeviceDefault), ou nulo se o aparelho não tiver. */
+private fun destaqueDoSistema(ctx: Context): Color? = runCatching {
+    val tema = ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault_DayNight)
+    val a = tema.obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent))
+    try { if (a.hasValue(0)) Color(a.getColor(0, 0)) else null } finally { a.recycle() }
+}.getOrNull()
 
 /** A paleta do aparelho com os tons neutros do guia por cima. */
 fun esquemaDoGuia(base: ColorScheme, escuro: Boolean): ColorScheme {

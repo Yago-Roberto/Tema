@@ -9,8 +9,11 @@ package com.tema.yrrc.valores
 object Texto {
     class Estilo(val sp: Float, val peso: Int, val apoio: Boolean = false)
 
-    /** Título grande do cabeçalho aberto. */
-    val TituloGrande = Estilo(40f, 300)
+    /**
+     * Título grande do cabeçalho aberto. O guia de 2019 pede Light; os apps de sistema da One UI 8 (Configurações) usam
+     * um peso forte e a cor de destaque do sistema, e é isso que vale aqui.
+     */
+    val TituloGrande = Estilo(40f, 600)
     /** Título de diálogo e de folha. */
     val TituloJanela = Estilo(20f, 500)
     /** Título da barra recolhida. */

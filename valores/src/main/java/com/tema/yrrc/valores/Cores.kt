@@ -16,10 +16,10 @@ object Cores {
 
     /** Tela inteira. Escuro é preto puro. */
     val Fundo = Par(0xFF000000, 0xFFF2F2F2)
-    /** Blocos de lista e de foco (surfaceContainer). */
-    val Cartao = Par(0xFF252525, 0xFFFAFAFA)
+    /** Blocos de lista e de foco (surfaceContainer). No escuro, #1B1B1B, medido nas Configurações da One UI 8. */
+    val Cartao = Par(0xFF1B1B1B, 0xFFFFFFFF)
     /** Filtros e campo de pesquisa (surfaceContainerHigh). */
-    val Pilula = Par(0xFF303030, 0xFFE6E6E6)
+    val Pilula = Par(0xFF2A2A2A, 0xFFE6E6E6)
     /** Títulos, rótulo ativo e ícones (onBackground). */
     val Texto = Par(0xFFFFFFFF, 0xFF000000)
     /**
@@ -29,9 +29,9 @@ object Cores {
     val Apoio = Par(0xFF999999, 0xFF6E6E6E)
 
     // Os outros degraus de superfície, para o Material não inventar tons tingidos da paleta
-    val SuperficieMinima = Par(0xFF0F0F0F, 0xFFFFFFFF)
-    val SuperficieBaixa = Par(0xFF1A1A1A, 0xFFFAFAFA)
-    val SuperficieMaxima = Par(0xFF3B3B3B, 0xFFDADADA)
+    val SuperficieMinima = Par(0xFF0A0A0A, 0xFFFFFFFF)
+    val SuperficieBaixa = Par(0xFF121212, 0xFFF7F7F7)
+    val SuperficieMaxima = Par(0xFF333333, 0xFFDADADA)
 
     /** Véu do vidro de janela (menus, diálogos e folhas), a 78%. */
     val VeuJanela = Par(0xC72E2E2E, 0xC7FFFFFF)
