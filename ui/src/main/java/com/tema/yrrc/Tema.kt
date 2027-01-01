@@ -80,9 +80,8 @@ val LocalCorDoTitulo = staticCompositionLocalOf { Color.Unspecified }
 val LocalCorDeControle = staticCompositionLocalOf { Color.Unspecified }
 
 /**
- * Se o aparelho tem paleta dinâmica: Android 12 ou mais novo. Quando a pessoa desliga a paleta de cores na One UI,
- * o Android continua entregando cores dinâmicas e não há jeito público, sem permissão, de saber que ela desligou;
- * nesse caso vale o que o sistema entregar.
+ * Se o aparelho tem paleta dinâmica: Android 12 ou mais novo. Não há jeito público, sem permissão, de saber que a
+ * pessoa desligou a paleta de cores na One UI; nesse caso vale o que o sistema entregar.
  */
 fun temPaleta(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
