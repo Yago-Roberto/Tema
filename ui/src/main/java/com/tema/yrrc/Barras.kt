@@ -226,7 +226,7 @@ fun BarraAcoes(acoes: List<Acao>, visivel: Boolean, modifier: Modifier = Modifie
 @Composable
 fun BotaoVoltarAoTopo(estado: LazyListState, modifier: Modifier = Modifier, aPartirDe: Int = 8) {
     val cs = MaterialTheme.colorScheme
-    val visivel by remember(estado, aPartirDe) { derivedStateOf { Regras.mostraVoltarAoTopo(estado.firstVisibleItemIndex, aPartirDe) } }
+    val visivel by remember(estado, aPartirDe) { derivedStateOf { estado.canScrollBackward && Regras.mostraVoltarAoTopo(estado.firstVisibleItemIndex, aPartirDe) } }
     val escopo = rememberCoroutineScope()
     AnimatedVisibility(visivel, modifier,
         enter = fadeIn(basica(Movimento.CURTA)) + scaleIn(basica(Movimento.CURTA), initialScale = 0.8f),
