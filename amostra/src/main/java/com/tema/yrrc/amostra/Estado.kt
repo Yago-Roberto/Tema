@@ -10,7 +10,7 @@ import com.tema.yrrc.Exibicao
 import com.tema.yrrc.Ordem
 
 enum class Tela { Inicio, Pesquisa, Sobre, Licencas }
-enum class Janela { Nenhuma, Menu, Folha, Opcoes, Dialogo }
+enum class Janela { Nenhuma, Menu, Folha, Opcoes, Dialogo, Progresso }
 enum class Campo { Nome, Data, Tamanho }
 
 /** Um item da lista de exemplo. */

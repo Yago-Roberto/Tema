@@ -65,4 +65,15 @@ class LogicaTest {
         assertEquals(listOf(0f, 1.6f, 1.6f, 0f), c.tracos.map { it.espessura })
         assertEquals("Teste", c.nome)
     }
+
+    @Test fun buscaToleraErroDeGrafia() {
+        assertTrue(Busca.pontos("configuracos", "Configurações") > 0)
+        assertTrue(Busca.pontos("camrea", "Câmera") > 0)
+        assertTrue(Busca.pontos("calculdora", "Calculadora Financeira") > 0)
+        assertEquals(0, Busca.pontos("cam", "Calculadora"))
+        assertEquals(0, Busca.pontos("musica", "Calculadora"))
+        // O que acerta a grafia vem antes
+        assertEquals(listOf("Notas", "Nota"), Busca.filtrar("notas", listOf("Nota", "Notas")) { it })
+        assertEquals(listOf("Música"), Busca.completar("musci", listOf("Música", "Mapas")))
+    }
 }

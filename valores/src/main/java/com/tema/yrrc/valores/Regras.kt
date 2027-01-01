@@ -64,4 +64,30 @@ object Regras {
      */
     fun soBotoesNoTopo(larguraDp: Float, alturaDp: Float, deDentro: Boolean): Boolean =
         !deDentro && larguraDp > alturaDp && alturaDp < Medidas.CABECALHO_ALTURA_MINIMA_TELA
+
+    /** A barra de ações de baixo não mostra um botão só (https://developer.samsung.com/one-ui/comp/bottom-bar.html). */
+    fun mostraBarraDeAcoes(total: Int): Boolean = total >= 2
+
+    /** Classe de largura da janela (https://developer.samsung.com/one-ui/largescreen-and-foldable/large_screen_layout.html). */
+    enum class ClasseDeJanela { Compacta, Media, Expandida }
+
+    fun classeDeJanela(larguraDp: Float): ClasseDeJanela = when {
+        larguraDp < 600f -> ClasseDeJanela.Compacta
+        larguraDp < 840f -> ClasseDeJanela.Media
+        else -> ClasseDeJanela.Expandida
+    }
+
+    /**
+     * Fração da largura do primeiro de dois painéis: 42% de 600 a menos de 960 dp, 38% a partir de 960 dp, 50% no
+     * dobrável (https://developer.samsung.com/one-ui/largescreen-and-foldable/intro.html). Abaixo de 600 dp, um painel só.
+     */
+    fun primeiroPainel(larguraDp: Float, dobravel: Boolean): Float = when {
+        larguraDp < 600f -> 1f
+        dobravel -> 0.5f
+        larguraDp < 960f -> 0.42f
+        else -> 0.38f
+    }
+
+    /** Tela média troca a barra de baixo pelo trilho na lateral (https://developer.samsung.com/one-ui/largescreen-and-foldable/intro.html). */
+    fun navegacaoNoTrilho(larguraDp: Float): Boolean = classeDeJanela(larguraDp) != ClasseDeJanela.Compacta
 }

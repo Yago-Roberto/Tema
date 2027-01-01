@@ -60,6 +60,8 @@ class PrintsTest {
             print("08_folha_$tema")
             f { janela = Janela.Dialogo }
             print("09_dialogo_$tema")
+            f { janela = Janela.Progresso }
+            print("09b_progresso_$tema")
             f { janela = Janela.Nenhuma; aba = 3 }
             print("10_icones_$tema")
             f { aba = 0; busca = ""; tela = Tela.Pesquisa }

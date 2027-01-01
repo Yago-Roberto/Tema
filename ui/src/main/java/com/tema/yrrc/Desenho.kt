@@ -76,7 +76,8 @@ fun Icone(desenho: Desenho, modifier: Modifier = Modifier, cor: Color = Material
 @Composable
 fun IconeVivo(desenho: Desenho, cor: Color = MaterialTheme.colorScheme.onBackground, tamanho: Dp = Medidas.ICONE.dp) {
     AnimatedContent(desenho, transitionSpec = {
-        (scaleIn(tween(200), initialScale = 0.55f) + fadeIn(tween(160))) togetherWith
-            (scaleOut(tween(140), targetScale = 0.55f) + fadeOut(tween(110)))
+        // Escala na curva básica e transparência linear (https://developer.samsung.com/one-ui/motion/basic.html)
+        (scaleIn(basica(200), initialScale = 0.55f) + fadeIn(linear(160))) togetherWith
+            (scaleOut(basica(140), targetScale = 0.55f) + fadeOut(linear(110)))
     }, contentAlignment = Alignment.Center, label = "icone") { Icone(it, cor = cor, tamanho = tamanho) }
 }

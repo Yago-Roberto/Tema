@@ -9,9 +9,10 @@ import org.junit.Test
 
 class ValoresTest {
     @Test fun textoDeApoioPassaNoContrasteMinimo() {
-        // 4,5:1 é o mínimo da WCAG para texto pequeno, sobre o fundo e sobre o cartão
+        // 4,5:1 é o mínimo para texto pequeno (https://developer.samsung.com/one-ui/accessibility/color-contrast.html),
+        // sobre o fundo, o cartão e a pílula (dica do campo de busca)
         for (escuro in listOf(true, false)) {
-            for (fundo in listOf(Cores.Fundo, Cores.Cartao)) {
+            for (fundo in listOf(Cores.Fundo, Cores.Cartao, Cores.Pilula)) {
                 val c = Cores.contraste(Cores.Apoio.de(escuro), fundo.de(escuro))
                 assertTrue("apoio ${if (escuro) "escuro" else "claro"}: $c", c >= 4.5)
             }
@@ -101,5 +102,33 @@ class ValoresTest {
         assertFalse(Regras.soBotoesNoTopo(780f, 360f, deDentro = true))
         assertFalse(Regras.soBotoesNoTopo(360f, 780f, deDentro = false))
         assertFalse(Regras.soBotoesNoTopo(1280f, 800f, deDentro = false))
+    }
+
+    @Test fun barraDeAcoesNuncaComUmBotaoSo() {
+        assertFalse(Regras.mostraBarraDeAcoes(0))
+        assertFalse(Regras.mostraBarraDeAcoes(1))
+        assertTrue(Regras.mostraBarraDeAcoes(2))
+    }
+
+    @Test fun paineisEClassesDeJanela() {
+        assertEquals(Regras.ClasseDeJanela.Compacta, Regras.classeDeJanela(412f))
+        assertEquals(Regras.ClasseDeJanela.Media, Regras.classeDeJanela(700f))
+        assertEquals(Regras.ClasseDeJanela.Expandida, Regras.classeDeJanela(1280f))
+        assertEquals(1f, Regras.primeiroPainel(412f, false), 0f)
+        assertEquals(0.42f, Regras.primeiroPainel(800f, false), 0f)
+        assertEquals(0.38f, Regras.primeiroPainel(1280f, false), 0f)
+        assertEquals(0.5f, Regras.primeiroPainel(750f, true), 0f)
+    }
+
+    @Test fun movimentoDentroDaFaixaOficial() {
+        for (d in listOf(Movimento.CURTA, Movimento.MEDIA, Movimento.LONGA)) assertTrue(d in Movimento.DURACAO_MIN..Movimento.DURACAO_MAX)
+        assertEquals(100, Movimento.dentroDaFaixa(40))
+        assertEquals(500, Movimento.dentroDaFaixa(900))
+    }
+
+    @Test fun margemMinimaOficial() {
+        assertEquals(24f, Medidas.MARGEM_MINIMA, 0f)
+        assertTrue(Medidas.CARTAO_BORDA >= 24f && Medidas.JANELA_BORDA >= 24f && Medidas.BARRA_TOPO_FOLGA >= 24f)
+        assertEquals(18f, Medidas.CANTO_BOTAO, 0f)
     }
 }

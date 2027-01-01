@@ -3,8 +3,8 @@
 package com.tema.yrrc.valores
 
 /**
- * Medidas do guia, em dp. As da barra de baixo saíram de um print da Galeria (1080 px de largura, 2,8125 px por dp);
- * as outras, do guia oficial da One UI.
+ * Medidas do guia, em dp. Onde a documentação da One UI (https://developer.samsung.com/one-ui/index.html) declara um
+ * número, o comentário cita a página. Onde ela é omissa, o valor é do projeto e o comentário diz de onde veio.
  */
 object Medidas {
     // Cabeçalho que recolhe
@@ -16,17 +16,24 @@ object Medidas {
     const val CABECALHO_ALTURA_MINIMA_TELA = 580f
     /** Barra recolhida. */
     const val BARRA_RECOLHIDA = 56f
-    /** Começo do título recolhido, sem e com o botão de voltar. */
-    const val TITULO_X = 24f
-    const val TITULO_X_COM_VOLTAR = 66f
-    /** Folga dos botões até a borda, dentro da barra. */
-    const val BARRA_TOPO_FOLGA = 14f
+    /**
+     * Margem lateral mínima para informação e componentes interativos, dos dois lados:
+     * https://developer.samsung.com/one-ui/layout/grid.html
+     */
+    const val MARGEM_MINIMA = 24f
+    /** Começo do título recolhido, sem e com o botão de voltar (voltar a 24 dp, 44 dp de botão e 8 dp de folga). */
+    const val TITULO_X = MARGEM_MINIMA
+    const val TITULO_X_COM_VOLTAR = MARGEM_MINIMA + 44f + 8f
+    /** Botões do topo até a borda: a margem mínima (https://developer.samsung.com/one-ui/layout/grid.html). */
+    const val BARRA_TOPO_FOLGA = MARGEM_MINIMA
     /** Linha de botões das telas sem cabeçalho grande (Calculadora, Câmera). */
     const val LINHA_BOTOES = 44f
     /** Botões soltos à direita do cabeçalho, contando lupa e três pontos. */
     const val ACOES_TOPO_MAX = 3
 
-    // Barra de baixo (Galeria)
+    // Barra de baixo. A página oficial pede abas só com texto e é omissa sobre altura, indicador e cor
+    // (https://developer.samsung.com/one-ui/comp/bottom-navigation.html); as medidas abaixo seguem as do projeto,
+    // tiradas da Galeria
     const val BARRA_ALTURA = 60f
     const val BARRA_ITEM = 46f
     const val BARRA_FOLGA_VERTICAL = 7f
@@ -47,6 +54,8 @@ object Medidas {
     /** Quanto o indicador passa da aba, de cada lado. */
     const val INDICADOR_ALEM_DA_ABA = 4f
     const val ICONE_ATE_TEXTO = 6f
+    /** Abas: menos de 4, e no máximo 5 quando necessário (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). */
+    const val ABAS_IDEAL_MAX = 3
     const val ABAS_MAX = 5
     /** Abaixo disto a área de navegação do sistema é a dos gestos; acima, a dos 3 botões. */
     const val LIMITE_GESTOS = 40f
@@ -60,14 +69,21 @@ object Medidas {
     const val ICONE_TRACO_VISOR = 2.0f
 
     // Cantos
+    /** Canto do botão, no fundo e na máscara da ondulação (https://developer.samsung.com/one-ui/comp/button.html). */
+    const val CANTO_BOTAO = 18f
+    // Os outros cantos: a documentação é omissa (https://developer.samsung.com/one-ui/layout/basic.html); valores do projeto
     const val CANTO_CARTAO = 26f
     const val CANTO_JANELA = 28f
     const val CANTO_MINIATURA = 12f
     const val CANTO_CAPA = 20f
 
     // Espaços
-    const val CARTAO_BORDA = 12f
-    const val JANELA_BORDA = 8f
+    /** Cartão até a borda da tela: a margem mínima, porque as linhas do cartão são tocáveis (grid.html). */
+    const val CARTAO_BORDA = MARGEM_MINIMA
+    /** Janela do pé da tela até as bordas dos lados: a margem mínima (https://developer.samsung.com/one-ui/layout/grid.html). */
+    const val JANELA_BORDA = MARGEM_MINIMA
+    /** Janela até o pé da tela. A página é omissa sobre margem vertical; valor do projeto. */
+    const val JANELA_PE = 8f
     const val JANELA_MAX = 480f
     const val TEXTO_BORDA = 24f
     const val DIVISORIA_INICIO = 68f

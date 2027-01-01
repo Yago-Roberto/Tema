@@ -2,11 +2,8 @@
 // Copyright (C) 2026 Yago Roberto Reis Costa
 package com.tema.yrrc
 
-import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,6 +50,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
+import com.tema.yrrc.valores.Movimento
+import kotlinx.coroutines.delay
 import com.tema.yrrc.valores.Cores
 import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Texto
@@ -61,7 +71,8 @@ import com.tema.yrrc.valores.Texto
 @Composable
 fun Modifier.cede(toque: InteractionSource, ate: Float = 0.88f): Modifier {
     val apertado by toque.collectIsPressedAsState()
-    val s by animateFloatAsState(if (apertado) ate else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "cede")
+    // Curva básica, sem quique: o movimento assenta no lugar (https://developer.samsung.com/one-ui/motion/basic.html)
+    val s by animateFloatAsState(if (apertado) ate else 1f, basica(Movimento.CURTA), label = "cede")
     return graphicsLayer { scaleX = s; scaleY = s }
 }
 
@@ -69,33 +80,60 @@ fun Modifier.cede(toque: InteractionSource, ate: Float = 0.88f): Modifier {
 fun encolhe(maximo: Float) = TextAutoSize.StepBased(Texto.MINIMO_ENCOLHE.sp, maximo.sp, 0.5.sp)
 
 /**
- * Botão só de ícone, solto, com 44 dp de área de toque. Segurar mostra o nome do ícone, que é também o que o leitor
- * de tela fala.
+ * Botão só de ícone, solto, com 44 dp de área de toque. Segurar mostra o nome num pequeno balão perto do ícone, que
+ * some ao tocar na tela ou depois de um tempo (https://developer.samsung.com/one-ui/comp/toast.html). O nome é também
+ * o que o leitor de tela fala.
  */
 @Composable
 fun BotaoIcone(desenho: Desenho, aoTocar: () -> Unit, modifier: Modifier = Modifier,
                cor: Color = MaterialTheme.colorScheme.onBackground, tamanho: Dp = Medidas.BOTAO_ICONE.dp,
                ativo: Boolean = true, nome: String = desenho.nome) {
     val toque = remember { MutableInteractionSource() }
-    val ctx = LocalContext.current
     val haptico = LocalHapticFeedback.current
+    var balao by remember { mutableStateOf(false) }
     Box(
         modifier.cede(toque).size(tamanho).clip(CircleShape)
             .combinedClickable(toque, LocalIndication.current, enabled = ativo, role = Role.Button, onClick = aoTocar, onLongClick = {
                 haptico.performHapticFeedback(HapticFeedbackType.LongPress)
-                Toast.makeText(ctx, nome, Toast.LENGTH_SHORT).show()
+                balao = true
             })
             .semantics { contentDescription = nome },
         contentAlignment = Alignment.Center,
-    ) { IconeVivo(desenho, if (ativo) cor else cor.copy(alpha = Cores.ALFA_DESLIGADO)) }
+    ) {
+        IconeVivo(desenho, if (ativo) cor else cor.copy(alpha = Cores.ALFA_DESLIGADO))
+        if (balao) Balao(nome) { balao = false }
+    }
+}
+
+/** Balão com o nome do botão, em cima dele (embaixo, se não couber), preso dentro da tela. Some em 2,5 s. */
+@Composable
+private fun Balao(texto: String, aoSumir: () -> Unit) {
+    LaunchedEffect(Unit) { delay(2500); aoSumir() }
+    val folga = with(LocalDensity.current) { 8.dp.roundToPx() }
+    val posicao = remember(folga) {
+        object : PopupPositionProvider {
+            override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+                val x = (anchorBounds.center.x - popupContentSize.width / 2)
+                    .coerceIn(folga, (windowSize.width - popupContentSize.width - folga).coerceAtLeast(folga))
+                val acima = anchorBounds.top - popupContentSize.height - folga
+                val y = if (acima >= 0) acima else anchorBounds.bottom + folga
+                return IntOffset(x, y)
+            }
+        }
+    }
+    Popup(popupPositionProvider = posicao, onDismissRequest = aoSumir, properties = PopupProperties(focusable = false, dismissOnClickOutside = true)) {
+        Text(texto, Modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.inverseSurface)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+            color = MaterialTheme.colorScheme.inverseOnSurface, fontSize = Texto.Detalhe.sp.sp, maxLines = 1)
+    }
 }
 
 /** Pílula de filtro: 36 dp de altura, 16 dp de folga, texto de 15 sp. A escolhida inverte as cores, sem destaque. */
 @Composable
 fun Pilula(texto: String, escolhida: Boolean, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val fundo by animateColorAsState(if (escolhida) cs.onBackground else cs.surfaceContainerHigh, label = "pilula")
-    val frente by animateColorAsState(if (escolhida) cs.background else cs.onBackground, label = "texto")
+    val fundo by animateColorAsState(if (escolhida) cs.onBackground else cs.surfaceContainerHigh, basica(Movimento.CURTA), label = "pilula")
+    val frente by animateColorAsState(if (escolhida) cs.background else cs.onBackground, basica(Movimento.CURTA), label = "texto")
     Box(
         modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo)
             .selectable(escolhida, role = Role.Tab, onClick = aoTocar).padding(horizontal = Medidas.PILULA_FOLGA.dp),
@@ -104,7 +142,8 @@ fun Pilula(texto: String, escolhida: Boolean, modifier: Modifier = Modifier, aoT
 }
 
 /**
- * Botão cheio, em pílula. [principal] usa a cor de destaque, que é para o que a pessoa liga ou ativa; os outros
+ * Botão cheio, com canto de 18 dp no fundo e na ondulação (https://developer.samsung.com/one-ui/comp/button.html).
+ * [principal] usa a cor de destaque, que é para o que a pessoa liga ou ativa; os outros
  * ficam no cinza da pílula. Sem [aoTocar], fica apagado e só informa.
  */
 @Composable
@@ -118,7 +157,7 @@ fun BotaoPilula(texto: String, aoTocar: (() -> Unit)?, modifier: Modifier = Modi
         else -> cs.onBackground
     }
     Row(
-        modifier.heightIn(min = Medidas.BOTAO_CHEIO.dp).clip(CircleShape).background(fundo)
+        modifier.heightIn(min = Medidas.BOTAO_CHEIO.dp).clip(RoundedCornerShape(Medidas.CANTO_BOTAO.dp)).background(fundo)
             .clickable(aoTocar != null, role = Role.Button) { aoTocar?.invoke() }.padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
@@ -128,8 +167,8 @@ fun BotaoPilula(texto: String, aoTocar: (() -> Unit)?, modifier: Modifier = Modi
 }
 
 /**
- * Botão de texto dos diálogos e folhas (Cancelar, OK): 17 sp, na cor de destaque, que o guia oficial permite aqui
- * (02 Color, p. 62).
+ * Botão de texto dos diálogos e folhas (Cancelar, OK): botão plano, sem fundo, de ênfase baixa, com a ondulação no canto
+ * de 18 dp (https://developer.samsung.com/one-ui/comp/button.html). 17 sp, na cor de destaque.
  */
 @Composable
 fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier, ativo: Boolean = true,
@@ -137,7 +176,7 @@ fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier
     val cs = MaterialTheme.colorScheme
     val c = when { !ativo -> cs.onBackground.copy(alpha = Cores.ALFA_DESLIGADO); perigo -> cs.error; else -> cs.primary }
     Box(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp)).clickable(ativo, role = Role.Button, onClick = aoTocar)
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(Medidas.CANTO_BOTAO.dp)).clickable(ativo, role = Role.Button, onClick = aoTocar)
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
     ) { Text(texto, color = c, fontSize = Texto.BotaoTexto.sp.sp, maxLines = 1) }
@@ -147,7 +186,7 @@ fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun Abas(nomes: List<String>, escolhida: Int, modifier: Modifier = Modifier, aoTocar: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val x by animateFloatAsState(escolhida.toFloat(), spring(0.8f, Spring.StiffnessMediumLow), label = "aba")
+    val x by animateFloatAsState(escolhida.toFloat(), basica(), label = "aba")
     val fundo = if (cs.escuro) cs.onBackground.copy(alpha = 0.2f) else cs.surfaceContainerLowest
     Row(modifier.fillMaxWidth().height(48.dp).clip(CircleShape).background(cs.onBackground.copy(alpha = 0.08f)).padding(4.dp).drawBehind {
         val l = size.width / nomes.size

@@ -52,6 +52,7 @@ import com.tema.yrrc.EspacoRolagem
 import com.tema.yrrc.Folha
 import com.tema.yrrc.Icone
 import com.tema.yrrc.Icones
+import com.tema.yrrc.JanelaDeProgresso
 import com.tema.yrrc.ItemBarra
 import com.tema.yrrc.ItemDeMenu
 import com.tema.yrrc.ItemFolha
@@ -84,10 +85,10 @@ import com.tema.yrrc.valores.Medidas
 import dev.chrisbanes.haze.rememberHazeState
 
 private val ABAS = listOf(
-    ItemBarra(Icones.Lista, "Listas"),
-    ItemBarra(Icones.Configuracoes, "Controles"),
-    ItemBarra(Icones.Copiar, "Janelas"),
-    ItemBarra(Icones.Grade, "Ícones"),
+    ItemBarra("Listas"),
+    ItemBarra("Controles"),
+    ItemBarra("Janelas"),
+    ItemBarra("Ícones"),
 )
 
 @Composable
@@ -151,6 +152,7 @@ private fun Inicio(e: Estado) {
             exibicao = e.exibicao, aoExibir = { e.exibicao = it })
         Janela.Dialogo -> Dialogo({ e.janela = Janela.Nenhuma }, "Excluir 2 itens?", "Excluir", { e.janela = Janela.Nenhuma },
             texto = "Eles saem do aparelho e não dá para desfazer.", perigo = true)
+        Janela.Progresso -> JanelaDeProgresso("Copiando 3 de 8 arquivos", 0.375f) { e.janela = Janela.Nenhuma }
         else -> {}
     }
 }
@@ -276,7 +278,7 @@ private fun Janelas(e: Estado) = TelaDeAba("Janelas", "Menus, folhas e diálogos
                     Menu(e.janela == Janela.Menu, { e.janela = Janela.Nenhuma }) {
                         ItemMenu("Selecionar", { e.janela = Janela.Nenhuma })
                         ItemMenu("Opções da lista", { e.janela = Janela.Opcoes })
-                        ItemMenu("Páginas no modo noturno", { e.janela = Janela.Nenhuma })
+                        ItemMenu("Páginas no modo noturno", { e.chaveB = !e.chaveB }, marcado = e.chaveB)
                         Pontilhado()
                         ItemMenu("Configurações", { e.janela = Janela.Nenhuma })
                     }
@@ -287,6 +289,8 @@ private fun Janelas(e: Estado) = TelaDeAba("Janelas", "Menus, folhas e diálogos
                 Linha("Opções da lista", "Exibir e Ordenar por", { e.janela = Janela.Opcoes })
                 Divisoria(20.dp)
                 Linha("Diálogo", "Só quando algo se perde", { e.janela = Janela.Dialogo })
+                Divisoria(20.dp)
+                Linha("Progresso", "Janela de informação, no centro", { e.janela = Janela.Progresso })
             }
         }
     }

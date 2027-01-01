@@ -41,14 +41,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Cores
 import com.tema.yrrc.valores.Medidas
 import com.tema.yrrc.valores.Texto
 
 /* ---------- menus ---------- */
 
-/** Item de um menu: o texto, o que ele faz e se está ativo. */
-class ItemDeMenu(val texto: String, val ativo: Boolean = true, val aoTocar: () -> Unit)
+/**
+ * Item de um menu: o texto, o que ele faz e se está ativo. [marcado] não nulo faz do item uma opção que liga e
+ * desliga, mostrada com caixa de seleção (https://developer.samsung.com/one-ui/comp/app-bar.html).
+ */
+class ItemDeMenu(val texto: String, val ativo: Boolean = true, val marcado: Boolean? = null, val aoTocar: () -> Unit)
 
 /** Menu suspenso de vidro, canto de 28 dp, preso ao botão que o abre. Entre grupos de itens vai um [Pontilhado]. */
 @Composable
@@ -57,15 +67,20 @@ fun Menu(aberto: Boolean, aoFechar: () -> Unit, conteudo: @Composable ColumnScop
         containerColor = Color.Transparent, tonalElevation = 0.dp, shadowElevation = 0.dp) { CoresNoVidro { conteudo() } }
 }
 
-/** Linha de um [Menu], em 15 sp. */
+/**
+ * Linha de um [Menu], em 15 sp. Com [marcado] não nulo, é uma opção que liga e desliga, com a caixa de seleção à
+ * direita (https://developer.samsung.com/one-ui/comp/app-bar.html).
+ */
 @Composable
-fun ItemMenu(texto: String, aoTocar: () -> Unit, ativo: Boolean = true) {
+fun ItemMenu(texto: String, aoTocar: () -> Unit, ativo: Boolean = true, marcado: Boolean? = null) {
     val cs = MaterialTheme.colorScheme
-    Text(
-        texto,
-        Modifier.fillMaxWidth().clickable(ativo, role = Role.Button, onClick = aoTocar).padding(horizontal = 24.dp, vertical = 14.dp),
-        fontSize = Texto.Pilula.sp.sp, color = if (ativo) cs.onBackground else cs.onBackground.copy(alpha = Cores.ALFA_DESLIGADO),
-    )
+    val toque = if (marcado == null) Modifier.clickable(ativo, role = Role.Button, onClick = aoTocar)
+    else Modifier.toggleable(marcado, ativo, Role.Checkbox) { aoTocar() }
+    Row(Modifier.fillMaxWidth().then(toque).padding(horizontal = 24.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(texto, Modifier.weight(1f), fontSize = Texto.Pilula.sp.sp,
+            color = if (ativo) cs.onBackground else cs.onBackground.copy(alpha = Cores.ALFA_DESLIGADO))
+        if (marcado != null) { Spacer(Modifier.width(16.dp)); Marca(marcado, Modifier.clearAndSetSemantics {}, tamanho = 20.dp) }
+    }
 }
 
 /**
@@ -78,10 +93,10 @@ fun BotaoMenu(acoes: List<ItemDeMenu>, fim: ItemDeMenu? = null, modifier: Modifi
     Box(modifier) {
         BotaoIcone(Icones.TresPontos, { aberto = true })
         Menu(aberto, { aberto = false }) {
-            acoes.forEach { i -> ItemMenu(i.texto, { aberto = false; i.aoTocar() }, i.ativo) }
+            acoes.forEach { i -> ItemMenu(i.texto, { aberto = false; i.aoTocar() }, i.ativo, i.marcado) }
             if (fim != null) {
                 if (acoes.isNotEmpty()) Pontilhado()
-                ItemMenu(fim.texto, { aberto = false; fim.aoTocar() }, fim.ativo)
+                ItemMenu(fim.texto, { aberto = false; fim.aoTocar() }, fim.ativo, fim.marcado)
             }
         }
     }
@@ -90,18 +105,20 @@ fun BotaoMenu(acoes: List<ItemDeMenu>, fim: ItemDeMenu? = null, modifier: Modifi
 /* ---------- janelas que sobem do pé da tela ---------- */
 
 /**
- * Base dos diálogos e das folhas: no pé da tela, ao alcance do polegar, sobe de meia altura com fade; tocar fora ou
- * voltar fecha. Fica 8 dp longe das bordas e do pé, com no máximo 480 dp de largura, em vidro de janela.
+ * Base dos diálogos e das folhas: janela de escolha e de confirmação fica no pé da tela e some ao escolher, voltar ou
+ * tocar fora (https://developer.samsung.com/one-ui/comp/dialog.html). Sobe de meia altura na curva básica. Fica a 24 dp
+ * das bordas dos lados (https://developer.samsung.com/one-ui/layout/grid.html) e a 8 dp do pé, com no máximo 480 dp
+ * de largura, em vidro de janela.
  */
 @Composable
 private fun JanelaDeBaixo(aoFechar: () -> Unit, conteudo: @Composable ColumnScope.() -> Unit) {
     val entrada = remember { MutableTransitionState(false).apply { targetState = true } }
     Dialog(aoFechar, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = aoFechar), contentAlignment = Alignment.BottomCenter) {
-            AnimatedVisibility(entrada, enter = slideInVertically { it / 2 } + fadeIn()) {
+            AnimatedVisibility(entrada, enter = slideInVertically(basica(Movimento.LONGA)) { it / 2 } + fadeIn(linear(Movimento.MEDIA))) {
                 Column(
                     Modifier.widthIn(max = Medidas.JANELA_MAX.dp).fillMaxWidth().navigationBarsPadding().imePadding()
-                        .padding(start = Medidas.JANELA_BORDA.dp, end = Medidas.JANELA_BORDA.dp, bottom = Medidas.JANELA_BORDA.dp)
+                        .padding(start = Medidas.JANELA_BORDA.dp, end = Medidas.JANELA_BORDA.dp, bottom = Medidas.JANELA_PE.dp)
                         .vidroDeJanela()
                         .clickable(interactionSource = null, indication = null) {},
                 ) { CoresNoVidro { conteudo() } }
@@ -207,6 +224,30 @@ fun Dialogo(
                 Separador()
             }
             BotaoTexto(confirmar, aoConfirmar, Modifier.weight(1f), perigo = perigo)
+        }
+    }
+}
+
+/**
+ * Janela de informação, como progresso, no centro da tela (https://developer.samsung.com/one-ui/comp/dialog.html).
+ * [progresso] de 0 a 1, ou nulo quando não se sabe quanto falta. Sem [aoFechar], só some quando o app a tira.
+ * A página é omissa sobre o desenho do indicador; a barra linear na cor de destaque é do projeto.
+ */
+@Composable
+fun JanelaDeProgresso(texto: String, progresso: Float? = null, aoFechar: (() -> Unit)? = null) {
+    Dialog(aoFechar ?: {}, DialogProperties(dismissOnBackPress = aoFechar != null, dismissOnClickOutside = aoFechar != null,
+        usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.padding(horizontal = Medidas.JANELA_BORDA.dp).widthIn(max = Medidas.JANELA_MAX.dp).fillMaxWidth()
+                .vidroDeJanela().padding(24.dp)
+                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        ) {
+            CoresNoVidro {
+                Text(texto, fontSize = Texto.Apoio.sp.sp, color = MaterialTheme.colorScheme.onBackground)
+                Spacer(Modifier.height(16.dp))
+                if (progresso != null) LinearProgressIndicator(progress = { progresso.coerceIn(0f, 1f) }, Modifier.fillMaxWidth())
+                else LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
         }
     }
 }

@@ -23,10 +23,11 @@ object Cores {
     /** Títulos, rótulo ativo e ícones (onBackground). */
     val Texto = Par(0xFFFFFFFF, 0xFF000000)
     /**
-     * Apoio, datas e detalhes (onSurfaceVariant). No claro, #6E6E6E fica no lugar do #909090 da Samsung, que não
-     * chega a 4,5:1 de contraste.
+     * Apoio, datas e detalhes (onSurfaceVariant). No claro, #666666: passa de 4,5:1 sobre o fundo (5,13:1), o cartão
+     * (5,74:1) e a pílula #E6E6E6 (4,60:1), o mínimo para texto pequeno
+     * (https://developer.samsung.com/one-ui/accessibility/color-contrast.html). O #6E6E6E de antes dava 4,09:1 na pílula.
      */
-    val Apoio = Par(0xFF999999, 0xFF6E6E6E)
+    val Apoio = Par(0xFF999999, 0xFF666666)
 
     // Os outros degraus de superfície, para o Material não inventar tons tingidos da paleta
     val SuperficieMinima = Par(0xFF0A0A0A, 0xFFFFFFFF)

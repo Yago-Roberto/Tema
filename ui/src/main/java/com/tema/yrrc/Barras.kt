@@ -3,9 +3,8 @@
 package com.tema.yrrc
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
@@ -51,14 +51,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tema.yrrc.valores.Cores
 import com.tema.yrrc.valores.Medidas
+import com.tema.yrrc.valores.Movimento
 import com.tema.yrrc.valores.Regras
 import com.tema.yrrc.valores.Texto
 
-/**
- * Uma aba da barra de baixo. [cheio] é o ícone da aba ativa; por padrão, as formas fechadas de [desenho] preenchidas
- * ([Desenho.cheio]). Um app pode passar o seu quando o preenchimento automático não serve (uma forma com furo).
- */
-class ItemBarra(val desenho: Desenho, val rotulo: String, val cheio: Desenho = desenho.cheio())
+/** Uma aba da barra de baixo: só texto (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). */
+class ItemBarra(val rotulo: String)
 
 /** Uma ação da barra de seleção. */
 class Acao(val desenho: Desenho, val rotulo: String, val ativa: Boolean = true, val aoTocar: () -> Unit)
@@ -82,10 +80,10 @@ fun espacoDaBarra(): Dp {
 
 /** Largura das abas: 77 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. Todas ficam iguais. */
 @Composable
-private fun larguraDasAbas(rotulos: List<String>): Dp {
+private fun larguraDasAbas(rotulos: List<String>, tamanho: Float = Texto.RotuloBarra.sp): Dp {
     val medidor = rememberTextMeasurer()
     val dens = LocalDensity.current
-    val estilo = TextStyle(fontSize = Texto.RotuloBarra.sp.sp, fontWeight = FontWeight(Texto.PESO_ROTULO_ATIVO))
+    val estilo = TextStyle(fontSize = tamanho.sp, fontWeight = FontWeight(Texto.PESO_ROTULO_ATIVO))
     val maior = remember(rotulos, dens) {
         rotulos.maxOfOrNull { medidor.measure(it, estilo, maxLines = 1).size.width } ?: 0
     }
@@ -93,15 +91,17 @@ private fun larguraDasAbas(rotulos: List<String>): Dp {
 }
 
 /**
- * Barra de baixo das abas principais, no padrão da Galeria: pílula de vidro fosco de 60 dp, aba de 77 dp, indicador
- * de 85 × 45 dp em cinza neutro, rótulo de 11 sp, com a mesma folga de 7,5 dp entre o indicador e a borda em volta toda. Ativa em branco (preto no claro), com o ícone
- * cheio, as outras em cinza e de contorno; nunca na cor da paleta. Tocar troca a aba e só o indicador desliza. Até 5 abas (ideal 4). Some no modo de seleção.
+ * Barra de baixo das abas principais: abas só com texto, menos de 4 e no máximo 5, trocadas por toque e nunca por
+ * deslize (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). A aba escolhida fica na cor do app
+ * (https://developer.samsung.com/one-ui/color/system.html); as outras, na cor do texto a 70%. A página é omissa
+ * sobre altura, indicador e cor de estado: a pílula de vidro de 60 dp e o indicador cinza de 45 dp de altura são do
+ * projeto. Some no modo de seleção. Em tela média ou maior, use o [TrilhoDeAbas] no lugar.
  */
 @Composable
 fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
     val cs = MaterialTheme.colorScheme
-    val aba = larguraDasAbas(itens.map { it.rotulo })
-    val x by animateFloatAsState(escolhido.toFloat(), spring(0.8f, Spring.StiffnessMediumLow), label = "indicador")
+    val aba = larguraDasAbas(itens.map { it.rotulo }, Texto.Aba.sp)
+    val x by animateFloatAsState(escolhido.toFloat(), basica(), label = "indicador")
     val indicador = cs.onBackground.copy(alpha = Cores.ALFA_INDICADOR)
     Row(
         modifier.vidro(CircleShape)
@@ -116,16 +116,43 @@ fun BarraPilula(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, 
     ) {
         itens.forEachIndexed { i, item ->
             val sel = i == escolhido
-            val cor = if (sel) cs.onBackground else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA)
-            ItemDaBarra(if (sel) item.cheio else item.desenho, item.rotulo, cor, sel,
-                Modifier.width(aba).selectable(sel, role = Role.Tab, interactionSource = null, indication = null) { aoTocar(i) })
+            AbaDeTexto(item.rotulo, sel, Modifier.width(aba).height(Medidas.BARRA_ITEM.dp)
+                .selectable(sel, role = Role.Tab, interactionSource = null, indication = null) { aoTocar(i) })
         }
     }
 }
 
 /**
- * Ícone com rótulo, das barras de abas e de ações. Também serve a um trilho de abas na lateral da tela, com
- * [destaque] no lugar do indicador que desliza.
+ * As abas principais numa coluna na lateral, para tela média ou maior, que pede trilho de navegação no lugar da barra
+ * de baixo (https://developer.samsung.com/one-ui/largescreen-and-foldable/intro.html). Só texto, como a barra.
+ */
+@Composable
+fun TrilhoDeAbas(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val indicador = MaterialTheme.colorScheme.onBackground.copy(alpha = Cores.ALFA_INDICADOR)
+    Column(modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically)) {
+        itens.forEachIndexed { i, item ->
+            val sel = i == escolhido
+            AbaDeTexto(item.rotulo, sel, Modifier.fillMaxWidth().height(Medidas.BARRA_ITEM.dp).clip(CircleShape)
+                .then(if (sel) Modifier.background(indicador) else Modifier)
+                .selectable(sel, role = Role.Tab) { aoTocar(i) })
+        }
+    }
+}
+
+@Composable
+private fun AbaDeTexto(rotulo: String, escolhida: Boolean, modifier: Modifier) {
+    val cs = MaterialTheme.colorScheme
+    val cor by animateColorAsState(if (escolhida) cs.primary else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA), basica(Movimento.CURTA), label = "aba")
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Text(rotulo, Modifier.padding(horizontal = 8.dp), color = cor, fontSize = Texto.Aba.sp.sp, autoSize = encolhe(Texto.Aba.sp),
+            fontWeight = FontWeight(if (escolhida) Texto.PESO_ROTULO_ATIVO else Texto.Aba.peso),
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Ícone com rótulo, da barra de ações: cada botão leva ícone e texto (https://developer.samsung.com/one-ui/comp/bottom-bar.html).
+ * [destaque] põe o fundo cinza do indicador atrás do item.
  */
 @Composable
 fun ItemDaBarra(desenho: Desenho, rotulo: String, cor: Color, forte: Boolean, modifier: Modifier, destaque: Boolean = false) {
@@ -145,7 +172,8 @@ fun ItemDaBarra(desenho: Desenho, rotulo: String, cor: Color, forte: Boolean, mo
 /**
  * Barra de ações do modo de seleção, no lugar da barra de abas e do mesmo tamanho dela, com ícone e texto. Até 5
  * ações; com mais, as 4 primeiras (ponha as mais usadas antes) e "Mais" no extremo direito, que abre as outras num
- * menu. O guia pede pelo menos 2 ações. Entra quando [visivel] (algum item marcado) e some quando nada está marcado.
+ * menu. Com uma ação só, a barra não aparece, porque a página não deixa (https://developer.samsung.com/one-ui/comp/bottom-bar.html):
+ * ponha essa ação no topo. Entra quando [visivel] (algum item marcado) e some quando nada está marcado.
  */
 @Composable
 fun BarraAcoes(acoes: List<Acao>, visivel: Boolean, modifier: Modifier = Modifier) {
@@ -153,7 +181,9 @@ fun BarraAcoes(acoes: List<Acao>, visivel: Boolean, modifier: Modifier = Modifie
     val divisao = Regras.dividirAcoes(acoes.size)
     val aba = larguraDasAbas(acoes.map { it.rotulo } + (if (divisao.temMais) listOf("Mais") else emptyList()))
     var menu by remember { mutableStateOf(false) }
-    AnimatedVisibility(visivel, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+    AnimatedVisibility(visivel && Regras.mostraBarraDeAcoes(acoes.size), modifier,
+        enter = slideInVertically(basica(Movimento.LONGA)) { it } + fadeIn(linear()),
+        exit = slideOutVertically(basica(Movimento.LONGA)) { it } + fadeOut(linear())) {
         Row(
             Modifier.vidro(CircleShape)
                 .padding(horizontal = Medidas.BARRA_FOLGA_LATERAL.dp, vertical = Medidas.BARRA_FOLGA_VERTICAL.dp),
