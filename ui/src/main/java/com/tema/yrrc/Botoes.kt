@@ -39,9 +39,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -94,8 +91,11 @@ fun BotaoIcone(desenho: Desenho, aoTocar: () -> Unit, modifier: Modifier = Modif
     val toque = remember { MutableInteractionSource() }
     val haptico = LocalHapticFeedback.current
     var balao by remember { mutableStateOf(false) }
+    // Dentro da pílula de vidro do topo, o botão segue a medida dela (36 × 48 dp, como no Telefone)
+    val noTopo = LocalBotaoDoTopo.current
+    val (largura, altura) = if (noTopo != null && tamanho == Medidas.BOTAO_ICONE.dp) noTopo.width to noTopo.height else tamanho to tamanho
     Box(
-        modifier.cede(toque).size(tamanho).clip(CircleShape)
+        modifier.cede(toque).size(largura, altura).clip(CircleShape)
             .combinedClickable(toque, LocalIndication.current, enabled = ativo, role = Role.Button, onClick = aoTocar, onLongClick = {
                 haptico.performHapticFeedback(HapticFeedbackType.LongPress)
                 balao = true
@@ -107,6 +107,9 @@ fun BotaoIcone(desenho: Desenho, aoTocar: () -> Unit, modifier: Modifier = Modif
         if (balao) Balao(nome) { balao = false }
     }
 }
+
+/** Medida dos botões dentro da pílula de vidro do topo; fora dela, nula. */
+val LocalBotaoDoTopo = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.unit.DpSize?> { null }
 
 /** Balão com o nome do botão, em cima dele (embaixo, se não couber), preso dentro da tela. Some em 2,5 s. */
 @Composable
@@ -131,20 +134,25 @@ private fun Balao(texto: String, aoSumir: () -> Unit) {
     }
 }
 
-/** Pílula de filtro: 36 dp de altura, 16 dp de folga, texto de 15 sp. A escolhida inverte as cores, sem destaque. */
+/**
+ * Filtro em pílula, numa fila de filtros: só o escolhido tem a pílula neutra de 36 dp atrás, com o texto em negrito;
+ * os outros ficam só no texto cinza, como na Galeria (escolha do Yago, 02/01/2027). A área de toque tem 48 dp de altura.
+ * Ponha os filtros lado a lado sem espaço entre eles: a folga de 14 dp de cada um deixa os textos a 28 dp.
+ */
 @Composable
 fun Pilula(texto: String, escolhida: Boolean, modifier: Modifier = Modifier, aoTocar: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    // Como nos Meus Arquivos da Samsung: o escolhido cheio na cor viva do app; os outros em cinza, com contorno fino
-    val viva = LocalCorDeFiltro.current.takeOrElse { cs.primary }
-    val fundo by animateColorAsState(if (escolhida) viva else cs.surfaceContainerHigh, basica(Movimento.CURTA), label = "pilula")
-    val frente by animateColorAsState(if (escolhida) Color(Cores.textoSobre(viva.toArgb().toLong() and 0xFFFFFFFFL)) else cs.onBackground, basica(Movimento.CURTA), label = "texto")
-    val contorno = if (escolhida) Color.Transparent else cs.onBackground.copy(alpha = Cores.ALFA_CONTORNO_FILTRO)
-    Box(
-        modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo).border(1.dp, contorno, CircleShape)
-            .selectable(escolhida, role = Role.Tab, onClick = aoTocar).padding(horizontal = Medidas.PILULA_FOLGA.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(texto, color = frente, fontSize = Texto.Pilula.sp.sp, maxLines = 1) }
+    val neutra = cs.onBackground.copy(alpha = if (cs.escuro) Cores.ALFA_ABA_ESCOLHIDA_ESCURO else Cores.ALFA_ABA_ESCOLHIDA_CLARO)
+    val fundo by animateColorAsState(if (escolhida) neutra else Color.Transparent, basica(Movimento.CURTA), label = "pilula")
+    val frente by animateColorAsState(if (escolhida) cs.onBackground else cs.onSurfaceVariant, basica(Movimento.CURTA), label = "texto")
+    Box(modifier.height(Medidas.PILULA_TOQUE.dp).selectable(escolhida, role = Role.Tab, interactionSource = null, indication = null, onClick = aoTocar),
+        contentAlignment = Alignment.Center) {
+        Box(Modifier.height(Medidas.PILULA_ALTURA.dp).clip(CircleShape).background(fundo).padding(horizontal = Medidas.PILULA_FOLGA.dp),
+            contentAlignment = Alignment.Center) {
+            Text(texto, color = frente, fontSize = Texto.Pilula.sp.sp, maxLines = 1,
+                fontWeight = FontWeight(if (escolhida) Texto.PESO_ROTULO_ATIVO else 400))
+        }
+    }
 }
 
 /**
@@ -191,16 +199,18 @@ fun BotaoTexto(texto: String, aoTocar: () -> Unit, modifier: Modifier = Modifier
 /**
  * Abas dentro de uma tela (não as principais), dividindo a largura por igual. Só a escolhida tem pílula cinza, que
  * desliza; as outras ficam só no texto, sem fundo nem contorno, como na Galeria e na Galaxy Store da Samsung
- * (#464646 no escuro, #E4E4E6 no claro).
+ * (#464646 no escuro, #E4E4E6 no claro). Pílula de 36 dp, como a dos filtros, numa faixa de toque de 48 dp.
  */
 @Composable
 fun Abas(nomes: List<String>, escolhida: Int, modifier: Modifier = Modifier, aoTocar: (Int) -> Unit) {
     val cs = MaterialTheme.colorScheme
     val x by animateFloatAsState(escolhida.toFloat(), basica(), label = "aba")
     val fundo = cs.onBackground.copy(alpha = if (cs.escuro) Cores.ALFA_ABA_ESCOLHIDA_ESCURO else Cores.ALFA_ABA_ESCOLHIDA_CLARO)
-    Row(modifier.fillMaxWidth().height(48.dp).drawBehind {
+    Row(modifier.fillMaxWidth().height(Medidas.PILULA_TOQUE.dp).drawBehind {
+        // Pílula de 36 dp, a mesma dos filtros, centrada na faixa de toque de 48 dp
         val l = size.width / nomes.size
-        drawRoundRect(fundo, Offset(l * x, 0f), Size(l, size.height), CornerRadius(size.height / 2))
+        val a = Medidas.PILULA_ALTURA.dp.toPx()
+        drawRoundRect(fundo, Offset(l * x, (size.height - a) / 2), Size(l, a), CornerRadius(a / 2))
     }) {
         nomes.forEachIndexed { i, n ->
             val sel = i == escolhida

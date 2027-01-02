@@ -108,7 +108,7 @@ private fun larguraDasAbas(rotulos: List<String>, tamanho: Float = Texto.RotuloB
  * (https://developer.samsung.com/one-ui/comp/bottom-navigation.html). Medidas e cores do Telefone da Samsung, a
  * referência escolhida pelo Yago: cada aba tem ícone e rótulo pequeno; a escolhida fica com o ícone cheio e o texto na
  * cor viva do app, e só ela tem a pílula atrás, na mesma cor a 15%; as outras ficam na cor do texto a 70%, sem fundo.
- * Vidro de 64 dp e pílula de 55 dp, a 4,5 dp da borda em volta toda. Some no modo de seleção. Em tela média ou maior,
+ * Vidro de 56 dp e pílula de 48 × 80 dp, a 4 dp da borda em volta toda. Some no modo de seleção. Em tela média ou maior,
  * use o [TrilhoDeAbas] no lugar.
  */
 @Composable
@@ -152,11 +152,11 @@ fun TrilhoDeAbas(itens: List<ItemBarra>, escolhido: Int, aoTocar: (Int) -> Unit,
     }
 }
 
-/** Cor da aba: a viva do app na escolhida, como o título; a do texto a 70% nas outras. */
+/** Cor da aba: a viva do app na escolhida, com 4,5:1 sobre a pílula; a do texto a 70% nas outras. */
 @Composable
 private fun corDaAba(escolhida: Boolean): Color {
     val cs = MaterialTheme.colorScheme
-    val viva = LocalCorDoTitulo.current.takeOrElse { cs.primary }
+    val viva = LocalCorDaAba.current.takeOrElse { LocalCorDoTitulo.current.takeOrElse { cs.primary } }
     val cor by animateColorAsState(if (escolhida) viva else cs.onBackground.copy(alpha = Cores.ALFA_ABA_INATIVA), basica(Movimento.CURTA), label = "aba")
     return cor
 }
@@ -176,7 +176,7 @@ fun ItemDaBarra(desenho: Desenho, rotulo: String, cor: Color, forte: Boolean, mo
         Spacer(Modifier.height(Medidas.ICONE_ATE_TEXTO.dp - 2.dp))
         Text(rotulo, Modifier.padding(horizontal = 6.dp), color = cor, autoSize = encolhe(Texto.RotuloBarra.sp),
             fontWeight = FontWeight(if (forte) Texto.PESO_ROTULO_ATIVO else Texto.RotuloBarra.peso),
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, lineHeight = 13.sp)
+            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, lineHeight = 12.sp)
     }
 }
 

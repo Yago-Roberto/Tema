@@ -72,11 +72,14 @@ object Cores {
      * (#D7DFD4 sobre #F6F6F6 com a aba em #214E13).
      */
     const val ALFA_INDICADOR_COR = 0.15f
+    /**
+     * Pílula da aba escolhida da barra de baixo, aproximada: a cor viva a 15% sobre o vidro. Serve só de fundo para a
+     * conta de contraste do rótulo da aba ([vivo]).
+     */
+    val PilulaDaAba = Par(0xFF3A3A3A, 0xFFD2D8CE)
     /** Pílula da aba escolhida nas abas dentro da tela: #464646 sobre preto e #E4E4E6 sobre branco (Galeria, Galaxy Store). */
     const val ALFA_ABA_ESCOLHIDA_ESCURO = 0.27f
     const val ALFA_ABA_ESCOLHIDA_CLARO = 0.10f
-    /** Contorno fino dos filtros não escolhidos (#646466 sobre #464646 nos Meus Arquivos). */
-    const val ALFA_CONTORNO_FILTRO = 0.14f
     /** Divisória dentro do cartão. */
     const val ALFA_DIVISORIA = 0.12f
     /** Ícone ou texto desligado. */
@@ -133,15 +136,6 @@ object Cores {
             cor = deHsl(h, 0.70, l)
         }
         return cor
-    }
-
-    /**
-     * Fundo do filtro escolhido: o mesmo matiz vivo, mais escuro (#49C322 nos Meus Arquivos, contra #6FDF4C no título
-     * do Gravador de voz). Sem paleta, use o azul primário da página.
-     */
-    fun vivoCheio(base: Long): Long {
-        val (h, s, _) = hsl(base)
-        return if (s < 0.08) base or 0xFF000000 else deHsl(h, 0.70, 0.45)
     }
 
     /** Matiz (0 a 360), saturação e luminosidade (0 a 1). */

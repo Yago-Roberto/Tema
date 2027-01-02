@@ -67,9 +67,10 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
     val base = remember(ctx, config, escuro) { destaqueDoSistema(ctx) } ?: esquema.primary
     val argb = base.toArgb().toLong() and 0xFFFFFFFFL
     val titulo = if (paleta) Color(Cores.vivo(argb, Cores.Fundo.de(escuro), escuro)) else base
-    val filtro = if (paleta) Color(Cores.vivoCheio(argb)) else Color(Cores.AzulSamsung.PRIMARIO)
+    // Aba escolhida: o mesmo matiz, com 4,5:1 sobre a pílula da aba (no escuro, o tom do título dava cerca de 3,5:1)
+    val aba = if (paleta) Color(Cores.vivo(argb, Cores.PilulaDaAba.de(escuro), escuro)) else base
     MaterialTheme(colorScheme = esquema, typography = letras) {
-        CompositionLocalProvider(LocalCorDoTitulo provides titulo, LocalCorDeControle provides controle, LocalCorDeFiltro provides filtro) {
+        CompositionLocalProvider(LocalCorDoTitulo provides titulo, LocalCorDeControle provides controle, LocalCorDaAba provides aba) {
             ProvideTextStyle(textoPadrao(letras), conteudo)
         }
     }
@@ -81,8 +82,8 @@ fun Tema(escuro: Boolean = isSystemInDarkTheme(), conteudo: @Composable () -> Un
  */
 val LocalCorDoTitulo = staticCompositionLocalOf { Color.Unspecified }
 
-/** Fundo do filtro escolhido ([Pilula]): o matiz vivo, mais escuro ([Cores.vivoCheio]). Fora de um [Tema], o primary. */
-val LocalCorDeFiltro = staticCompositionLocalOf { Color.Unspecified }
+/** Texto e ícone da aba escolhida da barra de baixo: o matiz vivo com 4,5:1 sobre a pílula. Fora de um [Tema], o título. */
+val LocalCorDaAba = staticCompositionLocalOf { Color.Unspecified }
 
 /**
  * As cores que o sistema entrega ao app, para conferir num aparelho com a paleta ligada e desligada: a de destaque do

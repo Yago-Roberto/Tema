@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.graphicsLayer
@@ -255,15 +257,21 @@ fun BarraTopo(
                             .vidro(CircleShape, tom = cs.surfaceContainerLowest, opacidade = 0.82f)
                     )
                     // Com um botão só, a pílula de vidro vira um círculo do tamanho dele; com mais, ganha folga nas pontas
-                    Row(Modifier.layout { medida, limites ->
-                        val p = medida.measure(limites)
-                        val folga = if (p.width > p.height * 1.3f) 4.dp.roundToPx() else 0
-                        layout(p.width + 2 * folga, p.height) { p.placeRelative(folga, 0) }
-                    }, verticalAlignment = Alignment.CenterVertically) {
-                        extras?.invoke(this)
-                        acoes.take(cabem).forEach { BotaoIcone(it.desenho, it.aoTocar, nome = it.nome) }
-                        if (aoBuscar != null) BotaoIcone(Icones.Lupa, aoBuscar)
-                        if (noMenu.isNotEmpty() || fimDoMenu != null) BotaoMenu(noMenu, fimDoMenu)
+                    // Pílula de 48 dp de altura, com 36 dp por botão, como no Telefone; um botão só vira círculo de 48 dp
+                    val quantos = cabem + (if (aoBuscar != null) 1 else 0) + (if (noMenu.isNotEmpty() || fimDoMenu != null) 1 else 0)
+                    val medida = if (quantos <= 1 && extras == null) DpSize(Medidas.BOTAO_TOPO_ALTURA.dp, Medidas.BOTAO_TOPO_ALTURA.dp)
+                        else DpSize(Medidas.BOTAO_TOPO_LARGURA.dp, Medidas.BOTAO_TOPO_ALTURA.dp)
+                    CompositionLocalProvider(LocalBotaoDoTopo provides medida) {
+                        Row(Modifier.layout { medidaRow, limites ->
+                            val p = medidaRow.measure(limites)
+                            val folga = if (p.width > p.height * 1.3f) 6.dp.roundToPx() else 0
+                            layout(p.width + 2 * folga, p.height) { p.placeRelative(folga, 0) }
+                        }, verticalAlignment = Alignment.CenterVertically) {
+                            extras?.invoke(this)
+                            acoes.take(cabem).forEach { BotaoIcone(it.desenho, it.aoTocar, nome = it.nome) }
+                            if (aoBuscar != null) BotaoIcone(Icones.Lupa, aoBuscar)
+                            if (noMenu.isNotEmpty() || fimDoMenu != null) BotaoMenu(noMenu, fimDoMenu)
+                        }
                     }
                 }
             }

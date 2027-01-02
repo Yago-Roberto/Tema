@@ -32,9 +32,9 @@ object Texto {
     val Detalhe = Estilo(13f, 400, apoio = true)
     /**
      * Rótulo das barras de baixo (abas e ações), embaixo do ícone: SemiBold na ativa, Medium nas outras. Única exceção
-     * ao mínimo de 13 sp. Menor que o das abas só de texto da página oficial, como nos apps da Samsung (escolha do Yago).
+     * ao mínimo de 13 sp. 10 sp, como no Telefone da Samsung (letra maiúscula de 21 px a 3 px por dp; escolha do Yago).
      */
-    val RotuloBarra = Estilo(11f, 500)
+    val RotuloBarra = Estilo(10f, 500)
     const val PESO_ROTULO_ATIVO = 600
     /** Texto de licença, em fonte monoespaçada. */
     val Licenca = Estilo(11f, 400)

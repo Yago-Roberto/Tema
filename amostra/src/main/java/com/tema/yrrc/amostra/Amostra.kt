@@ -171,8 +171,7 @@ private fun Listas(e: Estado) {
         contentPadding = PaddingValues(start = margemLateral(), end = margemLateral(), bottom = espacoDaBarra())) {
         item { CabecalhoTitulo() }
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(bottom = 4.dp)) {
+            LazyRow(contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.padding(bottom = 4.dp)) {
                 items(listOf("Todos", "Documentos", "Imagens", "Planilhas").size) { i ->
                     Pilula(listOf("Todos", "Documentos", "Imagens", "Planilhas")[i], e.filtro == i) { e.filtro = i }
                 }
