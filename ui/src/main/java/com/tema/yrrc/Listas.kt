@@ -63,7 +63,7 @@ import com.tema.yrrc.valores.Texto
 @Composable
 fun Cartao(modifier: Modifier = Modifier, conteudo: @Composable () -> Unit) {
     Box(
-        modifier.fillMaxWidth().padding(horizontal = Medidas.CARTAO_BORDA.dp) // 24 dp: https://developer.samsung.com/one-ui/layout/grid.html
+        modifier.fillMaxWidth().padding(horizontal = Medidas.CARTAO_BORDA.dp) // 12 dp, como no Telefone da Samsung
             .clip(RoundedCornerShape(Medidas.CANTO_CARTAO.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
     ) { conteudo() }
 }

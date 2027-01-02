@@ -21,36 +21,44 @@ object Medidas {
      * https://developer.samsung.com/one-ui/layout/grid.html
      */
     const val MARGEM_MINIMA = 24f
-    /** Começo do título recolhido, sem e com o botão de voltar (voltar a 24 dp, 44 dp de botão e 8 dp de folga). */
+    /*
+     * Medidas tiradas de prints do S24 do Yago, que mostra 360 x 780 dp em 1080 x 2340 px: 3 px por dp. A prova é o
+     * print do próprio Gerenciador, em que as medidas do código aparecem em px (cartão de 12 dp = 36 px, barra de
+     * 60 dp = 180 px). Até 02/01/2027 o guia convertia com 2,8125 px por dp, e as medidas saíam 6,7% maiores.
+     */
+    /**
+     * Botões do topo até a borda: 12 dp, medidos no Telefone da Samsung, que o Yago escolheu como referência de
+     * margens (01/01/2027). A grade oficial pede 24 dp; o botão já tem folga dentro dele.
+     */
+    const val BARRA_TOPO_FOLGA = 12f
+    /** Começo do título recolhido, sem e com o botão de voltar (12 dp, 44 dp de botão e 4 dp de folga; 60 dp na Galeria). */
     const val TITULO_X = MARGEM_MINIMA
-    const val TITULO_X_COM_VOLTAR = MARGEM_MINIMA + 44f + 8f
-    /** Botões do topo até a borda: a margem mínima (https://developer.samsung.com/one-ui/layout/grid.html). */
-    const val BARRA_TOPO_FOLGA = MARGEM_MINIMA
+    const val TITULO_X_COM_VOLTAR = BARRA_TOPO_FOLGA + 44f + 4f
+    /** Pílula de vidro dos botões do topo: 48 dp de altura e 36 dp por botão, como no Telefone; um botão só vira círculo de 48 dp. */
+    const val BOTAO_TOPO_ALTURA = 48f
+    const val BOTAO_TOPO_LARGURA = 36f
     /** Linha de botões das telas sem cabeçalho grande (Calculadora, Câmera). */
     const val LINHA_BOTOES = 44f
     /** Botões soltos à direita do cabeçalho, contando lupa e três pontos. */
     const val ACOES_TOPO_MAX = 3
 
-    // Barra de baixo. A página oficial pede abas só com texto e é omissa sobre altura, indicador e cor
-    // (https://developer.samsung.com/one-ui/comp/bottom-navigation.html); as medidas abaixo seguem as do projeto,
-    // tiradas da Galeria
-    const val BARRA_ALTURA = 60f
-    const val BARRA_ITEM = 46f
-    const val BARRA_FOLGA_VERTICAL = 7f
-    /**
-     * Folga das pontas da barra até a primeira e a última aba. Na Galeria são 8 dp, mas aí o indicador fica a 4 dp
-     * das pontas e a 7,5 dp de cima e de baixo, e a pílula de dentro parece amassada. Com 11,5 dp a folga fica igual
-     * em volta toda, e a pílula de dentro acompanha a de fora.
-     */
-    const val BARRA_FOLGA_LATERAL = 11.5f
+    // Barra de baixo. A página oficial é omissa sobre altura, indicador e cor
+    // (https://developer.samsung.com/one-ui/comp/bottom-navigation.html); as medidas abaixo são do Telefone da
+    // Samsung (aba Contatos), que o Yago escolheu como referência, a 3 px por dp: barra de 56 dp, pílula de 48 por
+    // 80 dp, a 4 dp da borda em volta toda. A Galeria tem a mesma barra
+    const val BARRA_ALTURA = 56f
+    const val BARRA_ITEM = 48f
+    const val BARRA_FOLGA_VERTICAL = 4f
+    /** Folga das pontas da barra até a primeira e a última aba: o indicador fica a 4 dp da borda, como em cima e embaixo. */
+    const val BARRA_FOLGA_LATERAL = 8f
     /** Distância do pé da tela com navegação por gestos; com os 3 botões, a mesma distância acima deles. */
     const val BARRA_PE = 8f
-    const val ABA_LARGURA = 77f
+    const val ABA_LARGURA = 72f
     /** Rótulo longo: a aba passa a ter a largura dele mais isto. */
     const val ABA_FOLGA_ROTULO = 16f
-    /** Indicador numa aba de 77 dp: a aba mais 4 dp de cada lado. */
-    const val INDICADOR_LARGURA = 85f
-    const val INDICADOR_ALTURA = 45f
+    /** Indicador numa aba de 72 dp: a aba mais 4 dp de cada lado (80 dp no Telefone). */
+    const val INDICADOR_LARGURA = 80f
+    const val INDICADOR_ALTURA = 48f
     /** Quanto o indicador passa da aba, de cada lado. */
     const val INDICADOR_ALEM_DA_ABA = 4f
     const val ICONE_ATE_TEXTO = 6f
@@ -78,19 +86,31 @@ object Medidas {
     const val CANTO_CAPA = 20f
 
     // Espaços
-    /** Cartão até a borda da tela: a margem mínima, porque as linhas do cartão são tocáveis (grid.html). */
-    const val CARTAO_BORDA = MARGEM_MINIMA
+    /**
+     * Cartão até a borda da tela: 10 dp, medidos no Telefone da Samsung (referência de margens escolhida pelo Yago).
+     * A grade oficial pede 24 dp para o que se toca; o texto das linhas fica a 30 dp da borda, com a folga do cartão.
+     */
+    const val CARTAO_BORDA = 10f
     /** Janela do pé da tela até as bordas dos lados: a margem mínima (https://developer.samsung.com/one-ui/layout/grid.html). */
     const val JANELA_BORDA = MARGEM_MINIMA
     /** Janela até o pé da tela. A página é omissa sobre margem vertical; valor do projeto. */
     const val JANELA_PE = 8f
     const val JANELA_MAX = 480f
-    const val TEXTO_BORDA = 24f
+    /** Texto solto, como título de grupo, até a borda: 28 dp, como a letra do grupo no Telefone. */
+    const val TEXTO_BORDA = 28f
     const val DIVISORIA_INICIO = 68f
     const val DIVISORIA_FIM = 18f
+    /**
+     * Filtro: pílula de 36 dp (107 px na Galeria) só atrás do escolhido, com 14 dp de folga de cada lado, então os
+     * textos ficam a 28 dp um do outro. A área de toque tem 48 dp de altura.
+     */
     const val PILULA_ALTURA = 36f
-    const val PILULA_FOLGA = 16f
+    const val PILULA_FOLGA = 14f
+    const val PILULA_TOQUE = 48f
     const val BOTAO_ICONE = 44f
+    /** Botão redondo de voltar ao topo, centrado acima da barra de baixo, a 8 dp dela (Telefone da Samsung). */
+    const val BOTAO_TOPO = 40f
+    const val BOTAO_TOPO_ATE_BARRA = 8f
     const val BOTAO_CHEIO = 50f
     const val CAMPO_BUSCA = 46f
     const val MINIATURA = 46f

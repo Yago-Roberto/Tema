@@ -64,6 +64,11 @@ class LogicaTest {
         val c = d.cheio()
         assertEquals(listOf(0f, 1.6f, 1.6f, 0f), c.tracos.map { it.espessura })
         assertEquals("Teste", c.nome)
+        // Duas formas fechadas viram um preenchimento par-ímpar: a de dentro fica furada
+        val anel = Desenho("Anel", listOf(Traco("M2,2 H22 V22 H2 Z", 1.6f), Traco("M8,8 H16 V16 H8 Z", 1.6f))).cheio()
+        assertTrue(anel.tracos[0].parImpar)
+        assertEquals("M2,2 H22 V22 H2 Z M8,8 H16 V16 H8 Z", anel.tracos[0].d)
+        assertEquals(3, anel.tracos.size)
     }
 
     @Test fun buscaToleraErroDeGrafia() {

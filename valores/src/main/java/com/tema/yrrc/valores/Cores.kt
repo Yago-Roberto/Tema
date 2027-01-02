@@ -67,6 +67,19 @@ object Cores {
     const val ALFA_ABA_INATIVA = 0.70f
     /** Indicador da aba ativa (#3F3E3E sobre a barra #242424 na Galeria). */
     const val ALFA_INDICADOR = 0.12f
+    /**
+     * Pílula da aba escolhida na barra de baixo: a cor da aba a 15% sobre o vidro, como no Telefone da Samsung
+     * (#D7DFD4 sobre #F6F6F6 com a aba em #214E13).
+     */
+    const val ALFA_INDICADOR_COR = 0.15f
+    /**
+     * Pílula da aba escolhida da barra de baixo, aproximada: a cor viva a 15% sobre o vidro. Serve só de fundo para a
+     * conta de contraste do rótulo da aba ([vivo]).
+     */
+    val PilulaDaAba = Par(0xFF3A3A3A, 0xFFD2D8CE)
+    /** Pílula da aba escolhida nas abas dentro da tela: #464646 sobre preto e #E4E4E6 sobre branco (Galeria, Galaxy Store). */
+    const val ALFA_ABA_ESCOLHIDA_ESCURO = 0.27f
+    const val ALFA_ABA_ESCOLHIDA_CLARO = 0.10f
     /** Divisória dentro do cartão. */
     const val ALFA_DIVISORIA = 0.12f
     /** Ícone ou texto desligado. */
@@ -105,5 +118,51 @@ object Cores {
             return Math.round(f * alfa + b * (1 - alfa)).toLong() and 0xFF
         }
         return (0xFFL shl 24) or (c(16) shl 16) or (c(8) shl 8) or c(0)
+    }
+
+    /**
+     * Cor viva do título grande, como nos apps da Samsung (Gravador de voz: #6FDF4C, matiz da paleta com saturação
+     * alta), no lugar do tom pastel do Material. Mantém o matiz de [base], sobe a saturação a 70% e parte da
+     * luminosidade de 59% no escuro ou 42% no claro, ajustando até dar 4,5:1 sobre [fundo]. Cinza continua cinza.
+     * Medido nos apps, não está na página oficial: divergência escolhida pelo Yago.
+     */
+    fun vivo(base: Long, fundo: Long, escuro: Boolean): Long {
+        val (h, s, _) = hsl(base)
+        if (s < 0.08) return base or 0xFF000000
+        var l = if (escuro) 0.59 else 0.42
+        var cor = deHsl(h, 0.70, l)
+        while (contraste(cor, fundo) < 4.5 && l in 0.02..0.98) {
+            l += if (escuro) 0.01 else -0.01
+            cor = deHsl(h, 0.70, l)
+        }
+        return cor
+    }
+
+    /** Matiz (0 a 360), saturação e luminosidade (0 a 1). */
+    fun hsl(argb: Long): Triple<Double, Double, Double> {
+        val r = ((argb shr 16) and 0xFF) / 255.0; val g = ((argb shr 8) and 0xFF) / 255.0; val b = (argb and 0xFF) / 255.0
+        val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val l = (mx + mn) / 2
+        if (mx == mn) return Triple(0.0, 0.0, l)
+        val d = mx - mn
+        val s = if (l > 0.5) d / (2 - mx - mn) else d / (mx + mn)
+        val h = when (mx) {
+            r -> ((g - b) / d + (if (g < b) 6 else 0))
+            g -> (b - r) / d + 2
+            else -> (r - g) / d + 4
+        } * 60
+        return Triple(h, s, l)
+    }
+
+    /** Cor opaca a partir de matiz, saturação e luminosidade. */
+    fun deHsl(h: Double, s: Double, l: Double): Long {
+        val c = (1 - kotlin.math.abs(2 * l - 1)) * s
+        val x = c * (1 - kotlin.math.abs((h / 60) % 2 - 1))
+        val m = l - c / 2
+        val (r, g, b) = when ((h / 60).toInt() % 6) {
+            0 -> Triple(c, x, 0.0); 1 -> Triple(x, c, 0.0); 2 -> Triple(0.0, c, x)
+            3 -> Triple(0.0, x, c); 4 -> Triple(x, 0.0, c); else -> Triple(c, 0.0, x)
+        }
+        fun v(t: Double) = Math.round((t + m) * 255).coerceIn(0, 255).toLong()
+        return (0xFFL shl 24) or (v(r) shl 16) or (v(g) shl 8) or v(b)
     }
 }

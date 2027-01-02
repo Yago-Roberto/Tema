@@ -70,6 +70,11 @@ object Icones {
     val SetaCima = Desenho("Recolher", listOf(
         Traco("M6.5,14.5 L12,9 L17.5,14.5", 1.6f),
     ))
+    /** Voltar ao topo: traço em cima e seta para cima, desenho próprio. */
+    val Topo = Desenho("Voltar ao topo", listOf(
+        Traco("M6,6 H18", 1.6f),
+        Traco("M6,16.5 L12,10.5 L18,16.5", 1.6f),
+    ))
     val Copiar = Desenho("Copiar", listOf(
         Traco("M11,8.5 H17 A2.5,2.5 0 0 1 19.5,11 V17 A2.5,2.5 0 0 1 17,19.5 H11 A2.5,2.5 0 0 1 8.5,17 V11 A2.5,2.5 0 0 1 11,8.5 Z", 1.6f),
         Traco("M15.5,5.5 A1,1 0 0 0 14.5,4.5 H7 A2.5,2.5 0 0 0 4.5,7 V14.5 A1,1 0 0 0 5.5,15.5", 1.6f),

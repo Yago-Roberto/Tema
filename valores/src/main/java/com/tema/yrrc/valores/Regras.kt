@@ -4,14 +4,14 @@ package com.tema.yrrc.valores
 
 /** Regras do guia que viram conta, para valerem igual no Compose e nas Views. */
 object Regras {
-    /** Largura de cada aba: 77 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. */
+    /** Largura de cada aba: 72 dp, ou o rótulo mais largo + 16 dp quando ele não cabe. */
     fun larguraAba(rotuloMaisLargo: Float): Float = maxOf(Medidas.ABA_LARGURA, rotuloMaisLargo + Medidas.ABA_FOLGA_ROTULO)
 
     /** Largura da barra de baixo com [abas] abas da mesma largura. */
     fun larguraBarra(abas: Int, larguraAba: Float = Medidas.ABA_LARGURA): Float =
         abas * larguraAba + 2 * Medidas.BARRA_FOLGA_LATERAL
 
-    /** Largura do indicador da aba ativa: a aba e mais 4 dp de cada lado (85 dp numa aba de 77 dp). */
+    /** Largura do indicador da aba ativa: a aba e mais 4 dp de cada lado (80 dp numa aba de 72 dp). */
     fun larguraIndicador(larguraAba: Float): Float = larguraAba + 2 * Medidas.INDICADOR_ALEM_DA_ABA
 
     /** Espaço entre o indicador e a borda da barra: o mesmo em cima, embaixo e nas pontas. */
@@ -19,6 +19,12 @@ object Regras {
 
     /** Altura da barra de baixo: item mais as duas folgas. */
     val alturaBarra: Float get() = Medidas.BARRA_ITEM + 2 * Medidas.BARRA_FOLGA_VERTICAL
+
+    /** Distância do pé da tela até o botão de voltar ao topo: acima da barra de baixo, com a folga do Telefone. */
+    fun acimaDaBarra(areaNavegacao: Float): Float = distanciaDoPe(areaNavegacao) + alturaBarra + Medidas.BOTAO_TOPO_ATE_BARRA
+
+    /** O botão de voltar ao topo aparece depois que a lista passou de [aPartirDe] itens. */
+    fun mostraVoltarAoTopo(primeiroVisivel: Int, aPartirDe: Int = 8): Boolean = primeiroVisivel >= aPartirDe
 
     /**
      * Distância da barra de baixo até o pé da tela, dada a altura da área de navegação do sistema. Com gestos, 8 dp da

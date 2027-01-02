@@ -38,21 +38,22 @@ class ValoresTest {
         assertTrue("vermelho $r", r in 0x3A..0x44)
     }
 
-    @Test fun barraDeBaixoComoNaGaleria() {
-        assertEquals(60f, Regras.alturaBarra, 0f)
-        // 7 dp a mais que a Galeria, para o indicador ficar à mesma distância da borda em volta toda
-        assertEquals(331f, Regras.larguraBarra(4), 0f)
-        assertEquals(85f, Regras.larguraIndicador(77f), 0f)
-        assertEquals(77f, Regras.larguraAba(50f), 0f)
+    @Test fun barraDeBaixoComoNoTelefone() {
+        // Telefone da Samsung, a 3 px por dp: barra de 56 dp, pílula de 48 por 80 dp a 4 dp da borda
+        assertEquals(56f, Regras.alturaBarra, 0f)
+        assertEquals(304f, Regras.larguraBarra(4), 0f)
+        assertEquals(80f, Regras.larguraIndicador(72f), 0f)
+        assertEquals(4f, Regras.folgaDoIndicador, 0f)
+        assertEquals(72f, Regras.larguraAba(50f), 0f)
         assertEquals(96f, Regras.larguraAba(80f), 0f)
-        assertTrue(Medidas.INDICADOR_ALTURA <= Medidas.BARRA_ITEM)
+        assertTrue(Medidas.INDICADOR_ALTURA < Regras.alturaBarra)
         // O indicador passa da aba, mas não sai da barra
         assertTrue((Medidas.INDICADOR_LARGURA - Medidas.ABA_LARGURA) / 2 < Medidas.BARRA_FOLGA_LATERAL)
     }
 
     @Test fun indicadorComAMesmaFolgaEmVoltaToda() {
         val emCima = Regras.folgaDoIndicador
-        for (aba in listOf(77f, 86f, 110f)) {
+        for (aba in listOf(72f, 86f, 110f)) {
             val nasPontas = Medidas.BARRA_FOLGA_LATERAL - (Regras.larguraIndicador(aba) - aba) / 2
             assertEquals("aba de $aba dp", emCima, nasPontas, 0.01f)
         }
@@ -128,7 +129,12 @@ class ValoresTest {
 
     @Test fun margemMinimaOficial() {
         assertEquals(24f, Medidas.MARGEM_MINIMA, 0f)
-        assertTrue(Medidas.CARTAO_BORDA >= 24f && Medidas.JANELA_BORDA >= 24f && Medidas.BARRA_TOPO_FOLGA >= 24f)
+        assertTrue(Medidas.JANELA_BORDA >= 24f)
+        // Cartão e botões do topo seguem o Telefone da Samsung (escolha do Yago), não a grade
+        assertEquals(10f, Medidas.CARTAO_BORDA, 0f)
+        assertEquals(12f, Medidas.BARRA_TOPO_FOLGA, 0f)
+        assertEquals(60f, Medidas.TITULO_X_COM_VOLTAR, 0f)
+        assertEquals(28f, Medidas.TEXTO_BORDA, 0f)
         assertEquals(18f, Medidas.CANTO_BOTAO, 0f)
     }
 
@@ -142,5 +148,33 @@ class ValoresTest {
         // Como texto pequeno, o #0072DE passa sobre o cartão branco e fica em 4,2:1 sobre o fundo #F2F2F2
         assertTrue(Cores.contraste(azul.claro, Cores.Cartao.claro) >= 4.5)
         assertTrue(Cores.contraste(azul.claro, Cores.Fundo.claro) < 4.5)
+    }
+
+    @Test fun voltarAoTopo() {
+        assertFalse(Regras.mostraVoltarAoTopo(3, aPartirDe = 8))
+        assertTrue(Regras.mostraVoltarAoTopo(8, aPartirDe = 8))
+        assertEquals(8f + 56f + 8f, Regras.acimaDaBarra(0f), 0f)
+    }
+
+    @Test fun tituloVivo() {
+        // Verde pastel da paleta no escuro vira um verde vivo perto do #6FDF4C do Gravador de voz da Samsung
+        val (h, sat, l) = Cores.hsl(Cores.vivo(0xFFA6D394, Cores.Fundo.escuro, true))
+        assertEquals(Cores.hsl(0xFF6FDF4C).first, h, 4.0)
+        assertEquals(0.70, sat, 0.02)
+        assertEquals(0.59, l, 0.02)
+        // Qualquer matiz dá 4,5:1 sobre o fundo, no claro e no escuro
+        for (base in listOf(0xFFA6D394, 0xFFAAC7FF, 0xFFE0C66A, 0xFFD0BCFF, 0xFFFFB4AB, 0xFF80D5D0)) {
+            assertTrue(Cores.contraste(Cores.vivo(base, Cores.Fundo.escuro, true), Cores.Fundo.escuro) >= 4.5)
+            assertTrue(Cores.contraste(Cores.vivo(base, Cores.Fundo.claro, false), Cores.Fundo.claro) >= 4.5)
+        }
+        // Rótulo da aba escolhida: 4,5:1 sobre a pílula da aba, também no escuro
+        for (base in listOf(0xFFA6D394, 0xFFAAC7FF, 0xFFD0BCFF)) for (escuro in listOf(true, false)) {
+            val f = Cores.PilulaDaAba.de(escuro)
+            assertTrue(Cores.contraste(Cores.vivo(base, f, escuro), f) >= 4.5)
+        }
+        // Cinza continua cinza
+        assertEquals(0xFF888888, Cores.vivo(0xFF888888, Cores.Fundo.escuro, true))
+        // Ida e volta do HSL
+        assertEquals(0xFF6FDF4C, Cores.deHsl(Cores.hsl(0xFF6FDF4C).first, Cores.hsl(0xFF6FDF4C).second, Cores.hsl(0xFF6FDF4C).third))
     }
 }

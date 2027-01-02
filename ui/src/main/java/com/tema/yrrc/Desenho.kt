@@ -10,6 +10,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -29,8 +30,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tema.yrrc.valores.Medidas
 
-/** Um traço do ícone, em caminho SVG na grade de 24. Espessura zero quer dizer forma preenchida. */
-class Traco(val d: String, val espessura: Float)
+/**
+ * Um traço do ícone, em caminho SVG na grade de 24. Espessura zero quer dizer forma preenchida. [parImpar] preenche
+ * pela regra par-ímpar, para uma forma dentro de outra virar furo.
+ */
+class Traco(val d: String, val espessura: Float, val parImpar: Boolean = false)
 
 /**
  * Um ícone desenhado em traços: grade de 24, traço de 1,6, pontas redondas e cantos vivos, como o guia oficial pede
@@ -45,9 +49,12 @@ class Desenho(val nome: String, val tracos: List<Traco>) {
      * preenchimento e mantém o traço, então fica do mesmo tamanho que a de contorno. Linhas abertas e formas que já
      * eram cheias ficam como estão.
      */
-    fun cheio() = Desenho(nome, tracos.flatMap { t ->
-        if (t.espessura > 0f && t.d.trimEnd().endsWith("Z", ignoreCase = true)) listOf(Traco(t.d, 0f), t) else listOf(t)
-    })
+    fun cheio(): Desenho {
+        // As formas fechadas viram um preenchimento só, par-ímpar: o círculo de dentro da engrenagem fica furado
+        val fechadas = tracos.filter { it.espessura > 0f && it.d.trimEnd().endsWith("Z", ignoreCase = true) }
+        if (fechadas.isEmpty()) return this
+        return Desenho(nome, listOf(Traco(fechadas.joinToString(" ") { it.d }, 0f, parImpar = true)) + tracos)
+    }
 
     /** O mesmo desenho com outro nome falado. */
     fun chamado(outro: String) = Desenho(outro, tracos)
@@ -56,6 +63,7 @@ class Desenho(val nome: String, val tracos: List<Traco>) {
     internal val prontos: List<Pair<Path, DrawStyle>> by lazy {
         tracos.map { t ->
             val p = PathParser().parsePathString(t.d).toPath()
+            if (t.parImpar) p.fillType = PathFillType.EvenOdd
             p to if (t.espessura <= 0f) Fill else Stroke(t.espessura, cap = StrokeCap.Round, join = StrokeJoin.Miter, miter = 4f)
         }
     }
